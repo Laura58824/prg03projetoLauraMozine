@@ -1,5 +1,6 @@
 package br.com.ifba.gestaoanimal.pessoa.service;
 
+import br.com.ifba.gestaoanimal.infrastructure.exception.RecursoNaoEncontradoException;
 import br.com.ifba.gestaoanimal.pessoa.entity.Pessoa;
 import br.com.ifba.gestaoanimal.pessoa.repository.PessoaIRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,8 +20,9 @@ public class PessoaService implements PessoaIService {
             throw new IllegalArgumentException("Pessoa nao pode ser nula.");
         if (pessoa.getId() != null)
             throw new IllegalArgumentException("Pessoa nova nao deve ter ID.");
+        // CPF é único: não deixa cadastrar duas pessoas com o mesmo
         if (pessoaRepository.existsByCpf(pessoa.getCpf()))
-            throw new RuntimeException("Ja existe uma pessoa cadastrada com esse CPF.");
+            throw new IllegalStateException("Ja existe uma pessoa cadastrada com esse CPF.");
         pessoa.setAtivo(true);
         if (pessoa.getDataCadastro() == null)
             pessoa.setDataCadastro(LocalDate.now());
@@ -33,8 +35,11 @@ public class PessoaService implements PessoaIService {
             throw new IllegalArgumentException("Pessoa nao pode ser nula.");
         if (pessoa.getId() == null)
             throw new IllegalArgumentException("ID e obrigatorio para atualizacao.");
-        if (!pessoaRepository.existsById(pessoa.getId()))
-            throw new RuntimeException("Pessoa nao encontrada com id: " + pessoa.getId());
+        Pessoa original = pessoaRepository.findById(pessoa.getId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pessoa nao encontrada com id: " + pessoa.getId()));
+        // Mantém a data de cadastro original quando ela não vem no corpo da requisição
+        if (pessoa.getDataCadastro() == null)
+            pessoa.setDataCadastro(original.getDataCadastro());
         return pessoaRepository.save(pessoa);
     }
 
@@ -43,9 +48,9 @@ public class PessoaService implements PessoaIService {
         if (id == null)
             throw new IllegalArgumentException("ID nao pode ser nulo.");
         Pessoa pessoa = pessoaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Pessoa nao encontrada com id: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pessoa nao encontrada com id: " + id));
         if (Boolean.FALSE.equals(pessoa.getAtivo()))
-            throw new RuntimeException("Pessoa ja esta inativa.");
+            throw new IllegalStateException("Pessoa ja esta inativa.");
         pessoa.setAtivo(false);
         pessoaRepository.save(pessoa);
     }
@@ -60,7 +65,7 @@ public class PessoaService implements PessoaIService {
         if (id == null)
             throw new IllegalArgumentException("ID nao pode ser nulo.");
         return pessoaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Pessoa nao encontrada com id: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pessoa nao encontrada com id: " + id));
     }
 
     @Override

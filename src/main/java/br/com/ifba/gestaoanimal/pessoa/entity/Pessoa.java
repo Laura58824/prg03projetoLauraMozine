@@ -7,6 +7,7 @@ package br.com.ifba.gestaoanimal.pessoa.entity;
 import br.com.ifba.gestaoanimal.enums.StatusVoluntarioEnum;
 import br.com.ifba.gestaoanimal.infrastructure.entity.PersistenceEntity;
 import br.com.ifba.gestaoanimal.usuario.entity.Usuario;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -65,6 +66,8 @@ public class Pessoa extends PersistenceEntity {
     
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
+    // Ignorado no JSON para evitar recursão infinita (Pessoa -> Usuario -> Pessoa -> ...)
+    @JsonIgnore
     @OneToOne(mappedBy = "pessoa")
     private Usuario usuario;
 }

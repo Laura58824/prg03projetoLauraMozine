@@ -3,6 +3,7 @@ package br.com.ifba.gestaoanimal.animal.service;
 import br.com.ifba.gestaoanimal.animal.entity.Animal;
 import br.com.ifba.gestaoanimal.animal.repository.AnimalRepository;
 import br.com.ifba.gestaoanimal.enums.StatusAnimalEnum;
+import br.com.ifba.gestaoanimal.infrastructure.exception.RecursoNaoEncontradoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,57 +16,57 @@ public class AnimalService implements AnimalIService {
     private AnimalRepository animalRepository;
 
     @Override
-   public Animal save(Animal animal) {
-       if (animal == null)
-           throw new IllegalArgumentException("Animal não pode ser nulo.");
-       if (animal.getId() != null)
-           throw new IllegalArgumentException("Animal novo não deve ter ID.");
+    public Animal save(Animal animal) {
+        if (animal == null)
+            throw new IllegalArgumentException("Animal não pode ser nulo.");
+        if (animal.getId() != null)
+            throw new IllegalArgumentException("Animal novo não deve ter ID.");
 
-       animal.setAtivo(true);
+        animal.setAtivo(true);
 
-       return animalRepository.save(animal); 
-   }
-   
-        @Override
-    public Animal update(Animal animal) {
-         if (animal == null)
-             throw new IllegalArgumentException("Animal não pode ser nulo.");
-         if (animal.getId() == null)
-             throw new IllegalArgumentException("ID é obrigatório para atualização.");
-         if (!animalRepository.existsById(animal.getId()))
-             throw new RuntimeException("Animal não encontrado com id: " + animal.getId());
-
-         return animalRepository.save(animal);
+        return animalRepository.save(animal);
     }
 
-        @Override
-     public void delete(Long id) {
-         if (id == null)
-             throw new IllegalArgumentException("ID não pode ser nulo.");
+    @Override
+    public Animal update(Animal animal) {
+        if (animal == null)
+            throw new IllegalArgumentException("Animal não pode ser nulo.");
+        if (animal.getId() == null)
+            throw new IllegalArgumentException("ID é obrigatório para atualização.");
+        if (!animalRepository.existsById(animal.getId()))
+            throw new RecursoNaoEncontradoException("Animal não encontrado com id: " + animal.getId());
 
-         Animal animal = animalRepository.findById(id)
-                 .orElseThrow(() -> new RuntimeException("Animal não encontrado com id: " + id));
+        return animalRepository.save(animal);
+    }
 
-         if (Boolean.FALSE.equals(animal.getAtivo()))
-             throw new RuntimeException("Animal já está inativo.");
+    // Exclusão lógica: o animal não é apagado do banco, só fica com ativo = false
+    @Override
+    public void delete(Long id) {
+        if (id == null)
+            throw new IllegalArgumentException("ID não pode ser nulo.");
 
-         animal.setAtivo(false);
-         animalRepository.save(animal);
-     }
+        Animal animal = animalRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Animal não encontrado com id: " + id));
 
+        if (Boolean.FALSE.equals(animal.getAtivo()))
+            throw new IllegalStateException("Animal já está inativo.");
 
-        @Override
-     public List<Animal> findAll() {
-         return animalRepository.findByAtivoTrue();
-     }
-     
+        animal.setAtivo(false);
+        animalRepository.save(animal);
+    }
+
+    @Override
+    public List<Animal> findAll() {
+        return animalRepository.findByAtivoTrue();
+    }
+
     @Override
     public Animal findById(Long id) {
         if (id == null)
             throw new IllegalArgumentException("ID não pode ser nulo.");
 
         return animalRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Animal não encontrado com id: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Animal não encontrado com id: " + id));
     }
 
     @Override

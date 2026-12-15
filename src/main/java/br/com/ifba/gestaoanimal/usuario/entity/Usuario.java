@@ -4,6 +4,7 @@ package br.com.ifba.gestaoanimal.usuario.entity;
 import br.com.ifba.gestaoanimal.infrastructure.entity.PersistenceEntity;
 import br.com.ifba.gestaoanimal.perfilusuario.entity.PerfilUsuario;
 import br.com.ifba.gestaoanimal.pessoa.entity.Pessoa;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -31,6 +32,8 @@ public class Usuario extends PersistenceEntity{
     @Column(name = "login", nullable = false, unique = true)
     private String login;
  
+    // A senha pode ser recebida no JSON, mas nunca é devolvida nas respostas
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "senha", nullable = false)
     private String senha;
     
