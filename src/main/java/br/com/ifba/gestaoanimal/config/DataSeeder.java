@@ -7,10 +7,12 @@ import br.com.ifba.gestaoanimal.pessoa.repository.PessoaIRepository;
 import br.com.ifba.gestaoanimal.usuario.entity.Usuario;
 import br.com.ifba.gestaoanimal.usuario.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+// Cria (ou atualiza) os perfis e o usuário admin sempre que a aplicação sobe
 @Component
 public class DataSeeder implements CommandLineRunner {
 
@@ -27,32 +29,49 @@ public class DataSeeder implements CommandLineRunner {
     private PasswordEncoder passwordEncoder;
 
     private static final String ADMIN_LOGIN = "admin";
-    private static final String ADMIN_SENHA_PADRAO = "admin123";
     private static final String ADMIN_CPF = "00000000000";
+
+    // Senha inicial do admin: vem da variável de ambiente ADMIN_SENHA (se não existir, usa admin123)
+    @Value("${ADMIN_SENHA:admin123}")
+    private String adminSenhaPadrao;
+
+    // Administrador pode tudo
+    private static final String PERMISSOES_ADMIN = String.join(",",
+            "VISUALIZAR_ANIMAL", "CADASTRAR_ANIMAL", "EDITAR_ANIMAL", "DESATIVAR_ANIMAL",
+            "VISUALIZAR_PESSOA", "CADASTRAR_PESSOA", "EDITAR_PESSOA", "DESATIVAR_PESSOA",
+            "VISUALIZAR_ADOCAO", "CADASTRAR_ADOCAO", "EDITAR_ADOCAO", "DESATIVAR_ADOCAO",
+            "VISUALIZAR_OCORRENCIA", "CADASTRAR_OCORRENCIA", "EDITAR_OCORRENCIA", "DESATIVAR_OCORRENCIA",
+            "ATENDER_OCORRENCIA", "ATUALIZAR_OCORRENCIA_ATRIBUIDA",
+            "VISUALIZAR_REGISTRO_SAUDE", "CADASTRAR_REGISTRO_SAUDE", "EDITAR_REGISTRO_SAUDE", "DESATIVAR_REGISTRO_SAUDE",
+            "GERENCIAR_DOACAO", "GERENCIAR_USUARIO", "APROVAR_VOLUNTARIO",
+            "VISUALIZAR_PROPRIA_SOLICITACAO", "EDITAR_PROPRIOS_DADOS",
+            "VISUALIZAR_LOG_AUDITORIA");
+
+    // Voluntário: só o que foi definido na tabela de permissões do projeto
+    private static final String PERMISSOES_VOLUNTARIO = String.join(",",
+            "VISUALIZAR_ANIMAL",                 // ver animais disponíveis e detalhes
+            "VISUALIZAR_OCORRENCIA",             // ver ocorrências
+            "VISUALIZAR_PROPRIA_SOLICITACAO",    // ver suas solicitações de voluntariado
+            "EDITAR_PROPRIOS_DADOS",             // atualizar seus próprios dados
+            "ATENDER_OCORRENCIA",                // registrar atendimento de ocorrência
+            "ATUALIZAR_OCORRENCIA_ATRIBUIDA");   // atualizar ocorrência atribuída a ele
 
     @Override
     public void run(String... args) {
-        PerfilUsuario perfilAdmin = seedPerfilAdministrador();
+        PerfilUsuario perfilAdmin = seedPerfil("Administrador", PERMISSOES_ADMIN);
+        seedPerfil("Voluntário", PERMISSOES_VOLUNTARIO);
         Pessoa pessoaAdmin = seedPessoaAdmin();
         seedUsuarioAdmin(perfilAdmin, pessoaAdmin);
     }
 
-    private PerfilUsuario seedPerfilAdministrador() {
-        return perfilUsuarioRepository.findByDescricao("Administrador")
-                .orElseGet(() -> {
-                    PerfilUsuario perfil = new PerfilUsuario();
-                    perfil.setDescricao("Administrador");
-                    perfil.setPermissoes(String.join(",",
-                            "CADASTRAR_ANIMAL", "EDITAR_ANIMAL", "DESATIVAR_ANIMAL",
-                            "CADASTRAR_PESSOA", "EDITAR_PESSOA", "DESATIVAR_PESSOA",
-                            "CADASTRAR_ADOCAO", "EDITAR_ADOCAO", "DESATIVAR_ADOCAO",
-                            "CADASTRAR_OCORRENCIA", "EDITAR_OCORRENCIA", "DESATIVAR_OCORRENCIA",
-                            "CADASTRAR_REGISTRO_SAUDE", "EDITAR_REGISTRO_SAUDE", "DESATIVAR_REGISTRO_SAUDE",
-                            "VISUALIZAR_LOG_AUDITORIA"
-                    ));
-                    System.out.println("[DataSeeder] Perfil 'Administrador' criado.");
-                    return perfilUsuarioRepository.save(perfil);
-                });
+    // Cria o perfil se não existir. Se já existir, atualiza as permissões
+    // (assim um banco antigo recebe as permissões novas sem precisar apagar nada)
+    private PerfilUsuario seedPerfil(String descricao, String permissoes) {
+        PerfilUsuario perfil = perfilUsuarioRepository.findByDescricao(descricao)
+                .orElseGet(PerfilUsuario::new);
+        perfil.setDescricao(descricao);
+        perfil.setPermissoes(permissoes);
+        return perfilUsuarioRepository.save(perfil);
     }
 
     private Pessoa seedPessoaAdmin() {
@@ -79,16 +98,13 @@ public class DataSeeder implements CommandLineRunner {
 
         Usuario usuario = new Usuario();
         usuario.setLogin(ADMIN_LOGIN);
-        usuario.setSenha(passwordEncoder.encode(ADMIN_SENHA_PADRAO));
+        usuario.setSenha(passwordEncoder.encode(adminSenhaPadrao));
         usuario.setAtivo(true);
         usuario.setPessoa(pessoaAdmin);
         usuario.setPerfil(perfilAdmin);
         usuarioRepository.save(usuario);
 
-        System.out.println("=================================================");
-        System.out.println("[DataSeeder] Usuario admin criado.");
-        System.out.println("[DataSeeder] Login: " + ADMIN_LOGIN);
-        System.out.println("[DataSeeder] Senha: " + ADMIN_SENHA_PADRAO);
-        System.out.println("=================================================");
+        // A senha não é mostrada no console por segurança
+        System.out.println("[DataSeeder] Usuario admin criado. Login: " + ADMIN_LOGIN);
     }
 }

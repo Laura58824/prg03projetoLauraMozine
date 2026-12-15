@@ -1,40 +1,36 @@
 package br.com.ifba.gestaoanimal.usuario.util;
 
 import br.com.ifba.gestaoanimal.usuario.entity.Usuario;
-import java.util.Arrays;
+import br.com.ifba.gestaoanimal.usuario.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
 
+// Antes guardava o usuário logado numa variável estática (funcionava só no Swing, com um usuário por vez).
+// Na API cada requisição tem seu próprio usuário, então agora ele é lido do Spring Security.
+@Component
 public class SessaoUsuario {
 
-    private static Usuario usuarioLogado;
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
-    private SessaoUsuario() {
+    // Devolve o usuário que fez a requisição atual (ou null se ninguém estiver logado)
+    public Usuario getUsuarioLogado() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return null;
+        }
+        return usuarioRepository.findByLogin(auth.getName()).orElse(null);
     }
 
-    public static void login(Usuario usuario) {
-        usuarioLogado = usuario;
-    }
-
-    public static Usuario getUsuarioLogado() {
-        return usuarioLogado;
-    }
-
-    public static boolean temPermissao(String permissao) {
-        if (usuarioLogado == null || usuarioLogado.getPerfil() == null) {
+    // Verifica se o usuário da requisição atual tem uma permissão do perfil
+    public boolean temPermissao(String permissao) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) {
             return false;
         }
-
-        String permissoes = usuarioLogado.getPerfil().getPermissoes();
-
-        if (permissoes == null || permissoes.isBlank()) {
-            return false;
-        }
-
-        return Arrays.stream(permissoes.split(","))
-                .map(String::trim)
-                .anyMatch(p -> p.equalsIgnoreCase(permissao));
-    }
-
-    public static void logout() {
-        usuarioLogado = null;
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equalsIgnoreCase(permissao));
     }
 }
