@@ -3,6 +3,8 @@ package br.com.ifba.gestaoanimal.adocao.service;
 import br.com.ifba.gestaoanimal.adocao.entity.Adocao;
 import br.com.ifba.gestaoanimal.enums.StatusAdocaoEnum;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 
 public interface AdocaoIService {
@@ -12,7 +14,7 @@ public interface AdocaoIService {
     
     void delete(Long id);
     
-    List<Adocao> findAll();
+    Page<Adocao> findAll(Pageable pageable);
     
     Adocao findById(Long id);
     

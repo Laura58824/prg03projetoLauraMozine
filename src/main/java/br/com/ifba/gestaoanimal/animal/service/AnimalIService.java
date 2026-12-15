@@ -3,8 +3,9 @@ package br.com.ifba.gestaoanimal.animal.service;
 
 import br.com.ifba.gestaoanimal.animal.entity.Animal;
 import br.com.ifba.gestaoanimal.enums.StatusAnimalEnum;
-
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface AnimalIService {
 
@@ -14,7 +15,7 @@ public interface AnimalIService {
 
     void delete(Long id);
 
-    List<Animal> findAll();
+    Page<Animal> findAll(Pageable pageable);
 
     Animal findById(Long id);
 

@@ -2,9 +2,10 @@ package br.com.ifba.gestaoanimal.doacao.service;
 
 import br.com.ifba.gestaoanimal.doacao.entity.Doacao;
 import br.com.ifba.gestaoanimal.enums.TipoDoacaoEnum;
-
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface DoacaoIService {
 
@@ -16,7 +17,7 @@ public interface DoacaoIService {
 
     Doacao findById(Long id);
 
-    List<Doacao> findAll();
+    Page<Doacao> findAll(Pageable pageable);
 
     List<Doacao> findByDoador(Long doadorId);
 

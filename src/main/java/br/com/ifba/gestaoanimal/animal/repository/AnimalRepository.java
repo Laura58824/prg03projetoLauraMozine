@@ -2,15 +2,19 @@ package br.com.ifba.gestaoanimal.animal.repository;
 
 import br.com.ifba.gestaoanimal.animal.entity.Animal;
 import br.com.ifba.gestaoanimal.enums.StatusAnimalEnum;
+import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 @Repository
 public interface AnimalRepository extends JpaRepository<Animal, Long> {
 
     List<Animal> findByAtivoTrue();
+
+    // Versão paginada: só os registros ativos, com LIMIT/OFFSET feito no banco
+    Page<Animal> findByAtivoTrue(Pageable pageable);
 
     List<Animal> findByStatus(StatusAnimalEnum status);
 

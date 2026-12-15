@@ -2,6 +2,8 @@ package br.com.ifba.gestaoanimal.pessoa.service;
 
 import br.com.ifba.gestaoanimal.pessoa.entity.Pessoa;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 
 public interface PessoaIService {
@@ -12,7 +14,7 @@ public interface PessoaIService {
     
     void delete(Long id);
     
-    List<Pessoa> findAll();
+    Page<Pessoa> findAll(Pageable pageable);
     
     Pessoa findById(Long id);
     

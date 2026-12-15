@@ -3,10 +3,13 @@ package br.com.ifba.gestaoanimal.pessoa.service;
 import br.com.ifba.gestaoanimal.infrastructure.exception.RecursoNaoEncontradoException;
 import br.com.ifba.gestaoanimal.pessoa.entity.Pessoa;
 import br.com.ifba.gestaoanimal.pessoa.repository.PessoaIRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PessoaService implements PessoaIService {
@@ -15,6 +18,7 @@ public class PessoaService implements PessoaIService {
     private PessoaIRepository pessoaRepository;
 
     @Override
+    @Transactional
     public Pessoa save(Pessoa pessoa) {
         if (pessoa == null)
             throw new IllegalArgumentException("Pessoa nao pode ser nula.");
@@ -30,6 +34,7 @@ public class PessoaService implements PessoaIService {
     }
 
     @Override
+    @Transactional
     public Pessoa update(Pessoa pessoa) {
         if (pessoa == null)
             throw new IllegalArgumentException("Pessoa nao pode ser nula.");
@@ -37,13 +42,23 @@ public class PessoaService implements PessoaIService {
             throw new IllegalArgumentException("ID e obrigatorio para atualizacao.");
         Pessoa original = pessoaRepository.findById(pessoa.getId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pessoa nao encontrada com id: " + pessoa.getId()));
-        // Mantém a data de cadastro original quando ela não vem no corpo da requisição
-        if (pessoa.getDataCadastro() == null)
-            pessoa.setDataCadastro(original.getDataCadastro());
-        return pessoaRepository.save(pessoa);
+        // Se o CPF mudou, não pode ser o CPF de outra pessoa
+        if (pessoa.getCpf() != null && !pessoa.getCpf().equals(original.getCpf())
+                && pessoaRepository.existsByCpf(pessoa.getCpf()))
+            throw new IllegalStateException("Ja existe uma pessoa cadastrada com esse CPF.");
+        // Copia só os campos editáveis para o registro original.
+        // Assim ativo, dataCadastro e statusVoluntario não são apagados na atualização.
+        original.setNome(pessoa.getNome());
+        original.setCpf(pessoa.getCpf());
+        original.setEmail(pessoa.getEmail());
+        original.setTelefone(pessoa.getTelefone());
+        original.setEndereco(pessoa.getEndereco());
+        original.setDataNascimento(pessoa.getDataNascimento());
+        return pessoaRepository.save(original);
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         if (id == null)
             throw new IllegalArgumentException("ID nao pode ser nulo.");
@@ -56,11 +71,14 @@ public class PessoaService implements PessoaIService {
     }
 
     @Override
-    public List<Pessoa> findAll() {
-        return pessoaRepository.findByAtivoTrue();
+    @Transactional(readOnly = true)
+    public Page<Pessoa> findAll(Pageable pageable) {
+        // A paginação e a ordenação são feitas pelo banco (LIMIT/OFFSET/ORDER BY)
+        return pessoaRepository.findByAtivoTrue(pageable);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Pessoa findById(Long id) {
         if (id == null)
             throw new IllegalArgumentException("ID nao pode ser nulo.");
@@ -69,6 +87,7 @@ public class PessoaService implements PessoaIService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Pessoa> findByNome(String nome) {
         if (nome == null || nome.isBlank())
             throw new IllegalArgumentException("Nome para busca nao pode ser vazio.");
