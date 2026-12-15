@@ -1,21 +1,274 @@
 {
   "info": {
     "name": "Gestao Animal - API REST",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Execute as pastas em ordem (Runner). Login padrao: admin/admin123. Veja o README.md."
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{login}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{senha}}",
+        "type": "string"
+      }
+    ]
   },
   "item": [
     {
-      "name": "Pessoas",
+      "name": "1. Autenticacao",
+      "item": [
+        {
+          "name": "POST - login valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{login}}\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Devolve permissoes e nao devolve senha\", function () { var j = pm.response.json(); pm.expect(j.permissoes).to.be.an(\"array\"); pm.expect(j).to.not.have.property(\"senha\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - login com senha errada (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{login}}\",\n  \"senha\": \"errada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - login sem campos (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo login\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"login\"); });",
+                  "pm.test(\"Erro no campo senha\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"senha\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - acesso sem login (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/animais",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "animais"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - dados do usuario logado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Pessoas",
       "item": [
         {
           "name": "POST - cadastrar pessoa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pessoas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pessoas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
           "event": [
             {
               "listen": "prerequest",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"cpf\", String(Date.now()).slice(-11));"
+                  "function gerarCpf(){var n=[];for(var i=0;i<9;i++){n.push(Math.floor(Math.random()*10));}var s=0;for(var i=0;i<9;i++){s+=n[i]*(10-i);}var d=(s*10)%11;if(d===10){d=0;}n.push(d);s=0;for(var i=0;i<10;i++){s+=n[i]*(11-i);}d=(s*10)%11;if(d===10){d=0;}n.push(d);return n.join('');}",
+                  "pm.collectionVariables.set(\"cpf\", gerarCpf());"
                 ]
               }
             },
@@ -25,53 +278,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
-                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"pessoaId\", pm.response.json().id); }"
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"pessoaId\", pm.response.json().id); }"
                 ]
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/pessoas",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pessoas"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"maria@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
+          ]
         },
         {
           "name": "POST - CPF duplicado (409)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });"
-                ]
-              }
-            }
-          ],
           "request": {
             "method": "POST",
             "header": [
@@ -92,56 +306,235 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"maria@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          }
-        },
-        {
-          "name": "GET - listar pessoas",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "POST - campos obrigatorios ausentes (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pessoas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pessoas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo nome\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"nome\"); });",
+                  "pm.test(\"Erro no campo cpf\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"cpf\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - dados invalidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pessoas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pessoas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Joao\",\n  \"cpf\": \"12345678900\",\n  \"email\": \"email-invalido\",\n  \"dataNascimento\": \"2999-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo cpf\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"cpf\"); });",
+                  "pm.test(\"Erro no campo email\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"email\"); });",
+                  "pm.test(\"Erro no campo dataNascimento\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"dataNascimento\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - listar pessoas (paginado)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/pessoas",
+              "raw": "{{baseUrl}}/api/pessoas?page=0&size=5",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "pessoas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
               ]
             }
-          }
-        },
-        {
-          "name": "GET - buscar pessoa por id",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta paginada\", function () { var j = pm.response.json(); [\"content\",\"totalElements\",\"totalPages\",\"size\",\"number\",\"first\",\"last\"].forEach(function (k) { pm.expect(j).to.have.property(k); }); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "GET - listar ordenado por nome desc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pessoas?page=0&size=5&sort=nome,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pessoas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "nome,desc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta paginada\", function () { var j = pm.response.json(); [\"content\",\"totalElements\",\"totalPages\",\"size\",\"number\",\"first\",\"last\"].forEach(function (k) { pm.expect(j).to.have.property(k); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - ordenacao por campo nao permitido (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pessoas?sort=usuario,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pessoas"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "usuario,asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - buscar pessoa por id",
           "request": {
             "method": "GET",
             "header": [],
@@ -156,21 +549,21 @@
                 "{{pessoaId}}"
               ]
             }
-          }
-        },
-        {
-          "name": "GET - pessoa inexistente (404)",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "GET - pessoa inexistente (404)",
           "request": {
             "method": "GET",
             "header": [],
@@ -185,21 +578,22 @@
                 "999999"
               ]
             }
-          }
-        },
-        {
-          "name": "GET - buscar pessoa por nome",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "GET - buscar pessoa por nome",
           "request": {
             "method": "GET",
             "header": [],
@@ -220,10 +614,7 @@
                 }
               ]
             }
-          }
-        },
-        {
-          "name": "PUT - atualizar pessoa",
+          },
           "event": [
             {
               "listen": "test",
@@ -234,7 +625,10 @@
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "PUT - atualizar pessoa",
           "request": {
             "method": "PUT",
             "header": [
@@ -256,28 +650,72 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"maria@email.com\",\n  \"telefone\": \"74988887777\",\n  \"endereco\": \"Rua B, 20\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74988887777\",\n  \"endereco\": \"Rua B, 20\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          }
-        },
-        {
-          "name": "PUT - pessoa inexistente (404)",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "PUT - dados invalidos (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pessoas/{{pessoaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pessoas",
+                "{{pessoaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"sem-arroba\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo email\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"email\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT - pessoa inexistente (404)",
           "request": {
             "method": "PUT",
             "header": [
@@ -299,92 +737,33 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"maria@email.com\",\n  \"telefone\": \"74988887777\",\n  \"endereco\": \"Rua B, 20\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          }
-        },
-        {
-          "name": "DELETE - desativar pessoa",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
                 ]
               }
             }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/pessoas/{{pessoaId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pessoas",
-                "{{pessoaId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "DELETE - pessoa ja inativa (409)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/pessoas/{{pessoaId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pessoas",
-                "{{pessoaId}}"
-              ]
-            }
-          }
+          ]
         }
       ]
     },
     {
-      "name": "Animais",
+      "name": "3. Animais",
       "item": [
         {
           "name": "POST - cadastrar animal",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
-                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"animalId\", pm.response.json().id); }"
-                ]
-              }
-            }
-          ],
           "request": {
             "method": "POST",
             "header": [
@@ -412,21 +791,22 @@
                 }
               }
             }
-          }
-        },
-        {
-          "name": "POST - animal sem campos obrigatorios (400)",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"animalId\", pm.response.json().id); }"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "POST - sem campos obrigatorios (400)",
           "request": {
             "method": "POST",
             "header": [
@@ -454,24 +834,32 @@
                 }
               }
             }
-          }
-        },
-        {
-          "name": "GET - listar animais",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo especie\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"especie\"); });",
+                  "pm.test(\"Erro no campo sexo\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"sexo\"); });",
+                  "pm.test(\"Erro no campo status\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"status\"); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "POST - dados invalidos (400)",
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/animais",
               "host": [
@@ -481,22 +869,154 @@
                 "api",
                 "animais"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Thor\",\n  \"especie\": \"CACHORRO\",\n  \"raca\": \"SRD\",\n  \"sexo\": \"MACHO\",\n  \"idadeEstimada\": -1,\n  \"porte\": \"MEDIO\",\n  \"temperamento\": \"Docil\",\n  \"necessidadesEspeciais\": \"\",\n  \"status\": \"DISPONIVEL\",\n  \"dataEntrada\": \"2999-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          }
-        },
-        {
-          "name": "GET - buscar animal por id",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo idadeEstimada\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"idadeEstimada\"); });",
+                  "pm.test(\"Erro no campo dataEntrada\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"dataEntrada\"); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "POST - enum inexistente (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/animais",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "animais"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Thor\",\n  \"especie\": \"DINOSSAURO\",\n  \"raca\": \"SRD\",\n  \"sexo\": \"MACHO\",\n  \"idadeEstimada\": 3,\n  \"porte\": \"MEDIO\",\n  \"temperamento\": \"Docil\",\n  \"necessidadesEspeciais\": \"\",\n  \"status\": \"DISPONIVEL\",\n  \"dataEntrada\": \"2026-11-28\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - listar animais (paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/animais?page=0&size=10&sort=nome,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "animais"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "nome,asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta paginada\", function () { var j = pm.response.json(); [\"content\",\"totalElements\",\"totalPages\",\"size\",\"number\",\"first\",\"last\"].forEach(function (k) { pm.expect(j).to.have.property(k); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - tamanho acima do limite vira 50",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/animais?size=1000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "animais"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "1000"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"size limitado a 50\", function () { pm.expect(pm.response.json().size).to.eql(50); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - buscar animal por id",
           "request": {
             "method": "GET",
             "header": [],
@@ -511,21 +1031,21 @@
                 "{{animalId}}"
               ]
             }
-          }
-        },
-        {
-          "name": "GET - animal inexistente (404)",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "GET - animal inexistente (404)",
           "request": {
             "method": "GET",
             "header": [],
@@ -540,56 +1060,52 @@
                 "999999"
               ]
             }
-          }
-        },
-        {
-          "name": "GET - buscar animal por nome",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "GET - id com formato invalido (400)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/animais/buscar?nome=thor",
+              "raw": "{{baseUrl}}/api/animais/abc",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "animais",
-                "buscar"
-              ],
-              "query": [
-                {
-                  "key": "nome",
-                  "value": "thor"
-                }
+                "abc"
               ]
             }
-          }
-        },
-        {
-          "name": "GET - buscar animais por status",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "GET - animais por status",
           "request": {
             "method": "GET",
             "header": [],
@@ -605,10 +1121,7 @@
                 "DISPONIVEL"
               ]
             }
-          }
-        },
-        {
-          "name": "PUT - atualizar animal",
+          },
           "event": [
             {
               "listen": "test",
@@ -619,7 +1132,10 @@
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "PUT - atualizar animal",
           "request": {
             "method": "PUT",
             "header": [
@@ -648,21 +1164,65 @@
                 }
               }
             }
-          }
-        },
-        {
-          "name": "PUT - animal inexistente (404)",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "PUT - dados invalidos (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/animais/{{animalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "animais",
+                "{{animalId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo especie\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"especie\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT - animal inexistente (404)",
           "request": {
             "method": "PUT",
             "header": [
@@ -684,17 +1244,43 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Thor\",\n  \"especie\": \"CACHORRO\",\n  \"raca\": \"SRD\",\n  \"sexo\": \"MACHO\",\n  \"idadeEstimada\": 3,\n  \"porte\": \"MEDIO\",\n  \"temperamento\": \"Agitado\",\n  \"necessidadesEspeciais\": \"\",\n  \"status\": \"EM_TRATAMENTO\",\n  \"dataEntrada\": \"2026-11-28\"\n}",
+              "raw": "{\n  \"nome\": \"Thor\",\n  \"especie\": \"CACHORRO\",\n  \"raca\": \"SRD\",\n  \"sexo\": \"MACHO\",\n  \"idadeEstimada\": 3,\n  \"porte\": \"MEDIO\",\n  \"temperamento\": \"Docil\",\n  \"necessidadesEspeciais\": \"\",\n  \"status\": \"DISPONIVEL\",\n  \"dataEntrada\": \"2026-11-28\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "DELETE - desativar animal",
+          "name": "DELETE - desativar animal (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/animais/{{animalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "animais",
+                "{{animalId}}"
+              ]
+            }
+          },
           "event": [
             {
               "listen": "test",
@@ -705,7 +1291,10 @@
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "DELETE - animal ja inativo (409)",
           "request": {
             "method": "DELETE",
             "header": [],
@@ -720,36 +1309,1682 @@
                 "{{animalId}}"
               ]
             }
-          }
-        },
-        {
-          "name": "DELETE - animal ja inativo (409)",
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });"
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "DELETE - animal inexistente (404)",
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/animais/{{animalId}}",
+              "raw": "{{baseUrl}}/api/animais/999999",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "animais",
-                "{{animalId}}"
+                "999999"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Doacoes",
+      "item": [
+        {
+          "name": "POST - doacao financeira",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"FINANCEIRA\",\n  \"descricao\": \"Pix\",\n  \"valor\": 50.0,\n  \"data\": \"2026-12-01\",\n  \"doadorId\": {{pessoaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"doacaoId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - valor negativo (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"FINANCEIRA\",\n  \"valor\": -10,\n  \"data\": \"2026-12-01\",\n  \"doadorId\": {{pessoaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo valor\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"valor\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - data futura e sem doador (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ALIMENTO\",\n  \"quantidade\": 5,\n  \"unidade\": \"kg\",\n  \"data\": \"2999-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo data\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"data\"); });",
+                  "pm.test(\"Erro no campo doadorId\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"doadorId\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - doador inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ALIMENTO\",\n  \"quantidade\": 5,\n  \"unidade\": \"kg\",\n  \"data\": \"2026-12-01\",\n  \"doadorId\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - listar doacoes (mais recentes primeiro)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doacoes?page=0&size=10&sort=data,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doacoes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "data,desc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta paginada\", function () { var j = pm.response.json(); [\"content\",\"totalElements\",\"totalPages\",\"size\",\"number\",\"first\",\"last\"].forEach(function (k) { pm.expect(j).to.have.property(k); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT - atualizar doacao",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doacoes/{{doacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doacoes",
+                "{{doacaoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"FINANCEIRA\",\n  \"descricao\": \"Pix corrigido\",\n  \"valor\": 80.0,\n  \"data\": \"2026-12-01\",\n  \"doadorId\": {{pessoaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - excluir doacao (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doacoes/{{doacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doacoes",
+                "{{doacaoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - doacao inexistente (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doacoes/{{doacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doacoes",
+                "{{doacaoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Adocao (transacao: adocao + status do animal)",
+      "item": [
+        {
+          "name": "POST - animal para adocao",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/animais",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "animais"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Mel\",\n  \"especie\": \"CACHORRO\",\n  \"raca\": \"SRD\",\n  \"sexo\": \"FEMEA\",\n  \"idadeEstimada\": 3,\n  \"porte\": \"MEDIO\",\n  \"temperamento\": \"Docil\",\n  \"necessidadesEspeciais\": \"\",\n  \"status\": \"DISPONIVEL\",\n  \"dataEntrada\": \"2026-11-28\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"animalAdocaoId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - abrir adocao",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/adocoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "adocoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"animalId\": {{animalAdocaoId}},\n  \"adotanteId\": {{pessoaId}},\n  \"responsavelId\": {{pessoaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"adocaoId\", pm.response.json().id); }",
+                  "pm.test(\"Comeca PENDENTE\", function () { pm.expect(pm.response.json().status).to.eql(\"PENDENTE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - adocao sem animal (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/adocoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "adocoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adotanteId\": {{pessoaId}},\n  \"responsavelId\": {{pessoaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo animalId\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"animalId\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT - concluir adocao",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/adocoes/{{adocaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "adocoes",
+                "{{adocaoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"animalId\": {{animalAdocaoId}},\n  \"adotanteId\": {{pessoaId}},\n  \"responsavelId\": {{pessoaId}},\n  \"status\": \"CONCLUIDA\",\n  \"dataConclusao\": \"2026-12-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - animal ficou ADOTADO",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/animais/{{animalAdocaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "animais",
+                "{{animalAdocaoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status do animal mudou junto com a adocao\", function () { pm.expect(pm.response.json().status).to.eql(\"ADOTADO\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - adotar animal ja adotado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/adocoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "adocoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"animalId\": {{animalAdocaoId}},\n  \"adotanteId\": {{pessoaId}},\n  \"responsavelId\": {{pessoaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Voluntariado (transacao com rollback e permissoes)",
+      "item": [
+        {
+          "name": "GET - descobrir id do perfil Voluntario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/perfis?size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "perfis"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "var p = pm.response.json().content.find(function (x) { return x.descricao === \"Voluntário\"; });",
+                  "pm.test(\"Perfil Voluntario existe\", function () { pm.expect(p).to.not.be.undefined; });",
+                  "if (p) { pm.collectionVariables.set(\"perfilVoluntarioId\", p.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - pessoa B (vai falhar na aprovacao)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pessoas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pessoas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Pessoa B\",\n  \"cpf\": \"{{cpfB}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function gerarCpf(){var n=[];for(var i=0;i<9;i++){n.push(Math.floor(Math.random()*10));}var s=0;for(var i=0;i<9;i++){s+=n[i]*(10-i);}var d=(s*10)%11;if(d===10){d=0;}n.push(d);s=0;for(var i=0;i<10;i++){s+=n[i]*(11-i);}d=(s*10)%11;if(d===10){d=0;}n.push(d);return n.join('');}",
+                  "pm.collectionVariables.set(\"cpfB\", gerarCpf());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"pessoaBId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - pessoa C (dona do login igual ao CPF de B)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pessoas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pessoas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Pessoa C\",\n  \"cpf\": \"{{cpfC}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function gerarCpf(){var n=[];for(var i=0;i<9;i++){n.push(Math.floor(Math.random()*10));}var s=0;for(var i=0;i<9;i++){s+=n[i]*(10-i);}var d=(s*10)%11;if(d===10){d=0;}n.push(d);s=0;for(var i=0;i<10;i++){s+=n[i]*(11-i);}d=(s*10)%11;if(d===10){d=0;}n.push(d);return n.join('');}",
+                  "pm.collectionVariables.set(\"cpfC\", gerarCpf());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"pessoaCId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - usuario de C com login = CPF de B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{cpfB}}\",\n  \"senha\": \"senha123\",\n  \"pessoaId\": {{pessoaCId}},\n  \"perfilId\": {{perfilVoluntarioId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - solicitacao de B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitacoes-voluntario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitacoes-voluntario"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solicitanteId\": {{pessoaBId}},\n  \"motivacao\": \"Quero ajudar nos resgates\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"solicitacaoBId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - aprovar B falha (409) -> rollback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitacoes-voluntario/{{solicitacaoBId}}/aprovar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitacoes-voluntario",
+                "{{solicitacaoBId}}",
+                "aprovar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observacaoAdmin\": \"ok\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - solicitacao de B continua PENDENTE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitacoes-voluntario/{{solicitacaoBId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitacoes-voluntario",
+                "{{solicitacaoBId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Rollback: solicitacao nao foi aprovada\", function () { pm.expect(pm.response.json().status).to.eql(\"PENDENTE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - pessoa B nao virou voluntaria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pessoas/{{pessoaBId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pessoas",
+                "{{pessoaBId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Rollback: statusVoluntario nao mudou\", function () { pm.expect(pm.response.json().statusVoluntario).to.not.eql(\"ATIVO\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - pessoa D",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pessoas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pessoas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Pessoa D\",\n  \"cpf\": \"{{cpfD}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function gerarCpf(){var n=[];for(var i=0;i<9;i++){n.push(Math.floor(Math.random()*10));}var s=0;for(var i=0;i<9;i++){s+=n[i]*(10-i);}var d=(s*10)%11;if(d===10){d=0;}n.push(d);s=0;for(var i=0;i<10;i++){s+=n[i]*(11-i);}d=(s*10)%11;if(d===10){d=0;}n.push(d);return n.join('');}",
+                  "pm.collectionVariables.set(\"cpfD\", gerarCpf());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"pessoaDId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - solicitacao de D",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitacoes-voluntario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitacoes-voluntario"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solicitanteId\": {{pessoaDId}},\n  \"motivacao\": \"Tenho experiencia com animais\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"solicitacaoDId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - aprovar D (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitacoes-voluntario/{{solicitacaoDId}}/aprovar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitacoes-voluntario",
+                "{{solicitacaoDId}}",
+                "aprovar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observacaoAdmin\": \"Aprovado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Aprovada\", function () { pm.expect(pm.response.json().status).to.eql(\"APROVADA\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - voluntario ve animais (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/animais",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "animais"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cpfD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "voluntario123",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - voluntario ve suas solicitacoes (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitacoes-voluntario/minhas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitacoes-voluntario",
+                "minhas"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cpfD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "voluntario123",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - voluntario nao gerencia doacoes (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doacoes"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cpfD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "voluntario123",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - voluntario nao cadastra animal (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/animais",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "animais"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Thor\",\n  \"especie\": \"CACHORRO\",\n  \"raca\": \"SRD\",\n  \"sexo\": \"MACHO\",\n  \"idadeEstimada\": 3,\n  \"porte\": \"MEDIO\",\n  \"temperamento\": \"Docil\",\n  \"necessidadesEspeciais\": \"\",\n  \"status\": \"DISPONIVEL\",\n  \"dataEntrada\": \"2026-11-28\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cpfD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "voluntario123",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Ocorrencias (atendimento pelo voluntario)",
+      "item": [
+        {
+          "name": "POST - registrar ocorrencia (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ocorrencias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ocorrencias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Cachorro abandonado\",\n  \"endereco\": \"Rua C\",\n  \"bairro\": \"Centro\",\n  \"tipo\": \"ABANDONO\",\n  \"urgencia\": \"ALTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 200 || pm.response.code === 201) { pm.collectionVariables.set(\"ocorrenciaId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - ocorrencia sem tipo e urgencia (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ocorrencias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ocorrencias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Erro no campo tipo\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"tipo\"); });",
+                  "pm.test(\"Erro no campo urgencia\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"urgencia\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - voluntario assume atendimento",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ocorrencias/{{ocorrenciaId}}/atendimento",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ocorrencias",
+                "{{ocorrenciaId}}",
+                "atendimento"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cpfD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "voluntario123",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"EM_ATENDIMENTO\", function () { pm.expect(pm.response.json().status).to.eql(\"EM_ATENDIMENTO\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT - voluntario atualiza ocorrencia atribuida",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ocorrencias/{{ocorrenciaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ocorrencias",
+                "{{ocorrenciaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Animal resgatado\",\n  \"tipo\": \"ABANDONO\",\n  \"urgencia\": \"ALTA\",\n  \"status\": \"CONCLUIDA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cpfD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "voluntario123",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - listar ocorrencias (paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ocorrencias?sort=dataRegistro,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ocorrencias"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "dataRegistro,desc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta paginada\", function () { var j = pm.response.json(); [\"content\",\"totalElements\",\"totalPages\",\"size\",\"number\",\"first\",\"last\"].forEach(function (k) { pm.expect(j).to.have.property(k); }); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. CEP (WebClient + ViaCEP)",
+      "item": [
+        {
+          "name": "GET - CEP valido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cep/01001000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cep",
+                "01001000"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Endereco convertido\", function () { pm.expect(pm.response.json()).to.have.property(\"cidade\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - CEP inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cep/99999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cep",
+                "99999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - CEP com formato invalido (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cep/123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cep",
+                "123"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Formato padrao de erro\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"status\"); pm.expect(j).to.have.property(\"erro\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Logs de auditoria",
+      "item": [
+        {
+          "name": "GET - logs mais recentes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logs-auditoria?sort=dataHora,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logs-auditoria"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "dataHora,desc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta paginada\", function () { var j = pm.response.json(); [\"content\",\"totalElements\",\"totalPages\",\"size\",\"number\",\"first\",\"last\"].forEach(function (k) { pm.expect(j).to.have.property(k); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - metodo nao permitido (405)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logs-auditoria/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logs-auditoria",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405\", function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
@@ -760,7 +2995,27 @@
       "value": "http://localhost:8080"
     },
     {
+      "key": "login",
+      "value": "admin"
+    },
+    {
+      "key": "senha",
+      "value": "admin123"
+    },
+    {
       "key": "cpf",
+      "value": ""
+    },
+    {
+      "key": "cpfB",
+      "value": ""
+    },
+    {
+      "key": "cpfC",
+      "value": ""
+    },
+    {
+      "key": "cpfD",
       "value": ""
     },
     {
@@ -768,7 +3023,47 @@
       "value": ""
     },
     {
+      "key": "pessoaBId",
+      "value": ""
+    },
+    {
+      "key": "pessoaCId",
+      "value": ""
+    },
+    {
+      "key": "pessoaDId",
+      "value": ""
+    },
+    {
       "key": "animalId",
+      "value": ""
+    },
+    {
+      "key": "animalAdocaoId",
+      "value": ""
+    },
+    {
+      "key": "adocaoId",
+      "value": ""
+    },
+    {
+      "key": "doacaoId",
+      "value": ""
+    },
+    {
+      "key": "perfilVoluntarioId",
+      "value": ""
+    },
+    {
+      "key": "solicitacaoBId",
+      "value": ""
+    },
+    {
+      "key": "solicitacaoDId",
+      "value": ""
+    },
+    {
+      "key": "ocorrenciaId",
       "value": ""
     }
   ]
