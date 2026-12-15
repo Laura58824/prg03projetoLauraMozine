@@ -1,13 +1,20 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package br.com.ifba.gestaoanimal.perfilusuario.dto;
 
-/**
- *
- * @author m
- */
+import br.com.ifba.gestaoanimal.perfilusuario.entity.PerfilUsuario;
+import lombok.Data;
+
+@Data
 public class PerfilUsuarioResponseDTO {
-    
+
+    private Long id;
+    private String descricao;
+    private String permissoes;
+
+    public static PerfilUsuarioResponseDTO fromEntity(PerfilUsuario perfil) {
+        PerfilUsuarioResponseDTO dto = new PerfilUsuarioResponseDTO();
+        dto.setId(perfil.getId());
+        dto.setDescricao(perfil.getDescricao());
+        dto.setPermissoes(perfil.getPermissoes());
+        return dto;
+    }
 }

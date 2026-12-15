@@ -1,13 +1,38 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package br.com.ifba.gestaoanimal.doacao.dto;
 
-/**
- *
- * @author m
- */
+import br.com.ifba.gestaoanimal.doacao.entity.Doacao;
+import br.com.ifba.gestaoanimal.enums.TipoDoacaoEnum;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import lombok.Data;
+
+// Dados de uma doação devolvidos pela API (doador só com id e nome)
+@Data
 public class DoacaoResponseDTO {
-    
+
+    private Long id;
+    private TipoDoacaoEnum tipo;
+    private String descricao;
+    private BigDecimal valor;
+    private Double quantidade;
+    private String unidade;
+    private LocalDate data;
+    private Long doadorId;
+    private String doadorNome;
+
+    public static DoacaoResponseDTO fromEntity(Doacao doacao) {
+        DoacaoResponseDTO dto = new DoacaoResponseDTO();
+        dto.setId(doacao.getId());
+        dto.setTipo(doacao.getTipo());
+        dto.setDescricao(doacao.getDescricao());
+        dto.setValor(doacao.getValor());
+        dto.setQuantidade(doacao.getQuantidade());
+        dto.setUnidade(doacao.getUnidade());
+        dto.setData(doacao.getData());
+        if (doacao.getDoador() != null) {
+            dto.setDoadorId(doacao.getDoador().getId());
+            dto.setDoadorNome(doacao.getDoador().getNome());
+        }
+        return dto;
+    }
 }

@@ -1,13 +1,38 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package br.com.ifba.gestaoanimal.pessoa.dto;
 
-/**
- *
- * @author m
- */
+import br.com.ifba.gestaoanimal.enums.StatusVoluntarioEnum;
+import br.com.ifba.gestaoanimal.pessoa.entity.Pessoa;
+import java.time.LocalDate;
+import lombok.Data;
+
+// Dados de uma pessoa devolvidos pela API (sem o Usuario vinculado)
+@Data
 public class PessoaResponseDTO {
-    
+
+    private Long id;
+    private String nome;
+    private String cpf;
+    private String email;
+    private String telefone;
+    private String endereco;
+    private LocalDate dataNascimento;
+    private LocalDate dataCadastro;
+    private Boolean ativo;
+    private StatusVoluntarioEnum statusVoluntario;
+
+    // Converte a entidade em DTO de resposta
+    public static PessoaResponseDTO fromEntity(Pessoa pessoa) {
+        PessoaResponseDTO dto = new PessoaResponseDTO();
+        dto.setId(pessoa.getId());
+        dto.setNome(pessoa.getNome());
+        dto.setCpf(pessoa.getCpf());
+        dto.setEmail(pessoa.getEmail());
+        dto.setTelefone(pessoa.getTelefone());
+        dto.setEndereco(pessoa.getEndereco());
+        dto.setDataNascimento(pessoa.getDataNascimento());
+        dto.setDataCadastro(pessoa.getDataCadastro());
+        dto.setAtivo(pessoa.getAtivo());
+        dto.setStatusVoluntario(pessoa.getStatusVoluntario());
+        return dto;
+    }
 }
