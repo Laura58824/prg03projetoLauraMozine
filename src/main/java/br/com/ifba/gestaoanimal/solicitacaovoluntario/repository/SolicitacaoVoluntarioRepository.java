@@ -9,4 +9,7 @@ public interface SolicitacaoVoluntarioRepository extends JpaRepository<Solicitac
     List<SolicitacaoVoluntario> findByStatus(StatusSolicitacaoEnum status);
 
     List<SolicitacaoVoluntario> findBySolicitanteId(Long pessoaId);
+
+    // Contagem usada no dashboard
+    long countByStatus(StatusSolicitacaoEnum status);
 }

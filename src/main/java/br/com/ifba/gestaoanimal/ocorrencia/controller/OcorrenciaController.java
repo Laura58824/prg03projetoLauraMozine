@@ -68,6 +68,14 @@ public class OcorrenciaController {
         return ResponseEntity.ok(OcorrenciaResponseDTO.fromEntity(ocorrenciaService.findById(id)));
     }
 
+    // Ocorrências atribuídas ao usuário logado (tela do voluntário)
+    @GetMapping("/minhas")
+    @PreAuthorize("hasAuthority('ATUALIZAR_OCORRENCIA_ATRIBUIDA')")
+    public ResponseEntity<List<OcorrenciaResponseDTO>> minhas() {
+        Long pessoaId = sessaoUsuario.getUsuarioLogado().getPessoa().getId();
+        return ResponseEntity.ok(converter(ocorrenciaService.findByVoluntario(pessoaId)));
+    }
+
     // GET /api/ocorrencias/status/ABERTA
     @GetMapping("/status/{status}")
     @PreAuthorize("hasAuthority('VISUALIZAR_OCORRENCIA')")

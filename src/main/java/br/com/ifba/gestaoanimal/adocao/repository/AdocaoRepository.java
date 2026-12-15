@@ -8,5 +8,8 @@ import java.util.List;
 public interface AdocaoRepository extends JpaRepository<Adocao, Long> {
     
     List<Adocao> findByStatus(StatusAdocaoEnum status);
+
+    // Contagem usada no dashboard
+    long countByStatus(StatusAdocaoEnum status);
     
 }

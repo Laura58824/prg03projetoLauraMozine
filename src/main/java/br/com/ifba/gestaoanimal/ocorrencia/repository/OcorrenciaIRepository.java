@@ -15,4 +15,7 @@ public interface OcorrenciaIRepository extends JpaRepository<Ocorrencia, Long> {
     List<Ocorrencia> findByTipo(TipoOcorrenciaEnum tipo);
     List<Ocorrencia> findByRegistradaPorId(Long pessoaId);
     List<Ocorrencia> findByVoluntarioId(Long pessoaId);
+
+    // Contagem usada no dashboard
+    long countByStatus(StatusOcorrenciaEnum status);
 }

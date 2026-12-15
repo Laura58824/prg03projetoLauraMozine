@@ -153,6 +153,15 @@ public class OcorrenciaService implements OcorrenciaIService {
         return ocorrenciaRepository.save(ocorrencia);
     }
 
+    // Ocorrências atribuídas a um voluntário
+    @Override
+    @Transactional(readOnly = true)
+    public List<Ocorrencia> findByVoluntario(Long pessoaId) {
+        if (pessoaId == null)
+            throw new IllegalArgumentException("Pessoa nao pode ser nula.");
+        return ocorrenciaRepository.findByVoluntarioId(pessoaId);
+    }
+
     // A pessoa chega só com o id; aqui buscamos o registro completo no banco
     private Pessoa buscarPessoa(Pessoa pessoa) {
         if (pessoa == null || pessoa.getId() == null)

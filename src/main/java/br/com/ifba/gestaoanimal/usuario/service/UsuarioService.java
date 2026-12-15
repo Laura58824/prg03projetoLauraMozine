@@ -7,6 +7,7 @@ import br.com.ifba.gestaoanimal.pessoa.entity.Pessoa;
 import br.com.ifba.gestaoanimal.pessoa.repository.PessoaIRepository;
 import br.com.ifba.gestaoanimal.usuario.entity.Usuario;
 import br.com.ifba.gestaoanimal.usuario.repository.UsuarioRepository;
+import br.com.ifba.gestaoanimal.usuario.util.SessaoUsuario;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +32,9 @@ public class UsuarioService implements UsuarioIService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private SessaoUsuario sessaoUsuario;
 
     @Override
     @Transactional
@@ -68,8 +72,13 @@ public class UsuarioService implements UsuarioIService {
         if (mesmoLogin.isPresent() && !mesmoLogin.get().getId().equals(original.getId()))
             throw new IllegalStateException("Ja existe um usuario com esse login.");
 
+        PerfilUsuario novoPerfil = buscarPerfil(usuario.getPerfil());
+        // Ninguém pode trocar o próprio perfil de acesso (evita o admin perder ou aumentar o próprio acesso)
+        if (ehUsuarioLogado(original.getId()) && !novoPerfil.getId().equals(original.getPerfil().getId()))
+            throw new IllegalStateException("Voce nao pode alterar o seu proprio perfil de acesso.");
+
         original.setLogin(usuario.getLogin());
-        original.setPerfil(buscarPerfil(usuario.getPerfil()));
+        original.setPerfil(novoPerfil);
         original.setPessoa(buscarPessoa(usuario.getPessoa()));
         // Senha vazia = mantém a senha atual. Senha nova é sempre criptografada.
         if (usuario.getSenha() != null && !usuario.getSenha().isBlank())
@@ -85,6 +94,8 @@ public class UsuarioService implements UsuarioIService {
         Usuario usuario = findById(id);
         if (!usuario.isAtivo())
             throw new IllegalStateException("Usuario ja esta inativo.");
+        if (ehUsuarioLogado(id))
+            throw new IllegalStateException("Voce nao pode desativar o seu proprio usuario.");
         usuario.setAtivo(false);
         usuarioRepository.save(usuario);
     }
@@ -159,5 +170,26 @@ public class UsuarioService implements UsuarioIService {
             throw new IllegalArgumentException("Perfil e obrigatorio.");
         return perfilUsuarioRepository.findById(perfil.getId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Perfil nao encontrado com id: " + perfil.getId()));
+    }
+
+    // O próprio usuário troca a senha: precisa informar a senha atual
+    @Override
+    @Transactional
+    public void alterarSenha(Long usuarioId, String senhaAtual, String novaSenha) {
+        Usuario usuario = findById(usuarioId);
+        if (senhaAtual == null || !passwordEncoder.matches(senhaAtual, usuario.getSenha()))
+            throw new IllegalArgumentException("A senha atual esta incorreta.");
+        if (novaSenha == null || novaSenha.length() < 6)
+            throw new IllegalArgumentException("A nova senha deve ter pelo menos 6 caracteres.");
+        if (passwordEncoder.matches(novaSenha, usuario.getSenha()))
+            throw new IllegalArgumentException("A nova senha deve ser diferente da atual.");
+        usuario.setSenha(passwordEncoder.encode(novaSenha));
+        usuarioRepository.save(usuario);
+    }
+
+    // Confere se o id é do usuário que está fazendo a requisição
+    private boolean ehUsuarioLogado(Long id) {
+        Usuario logado = sessaoUsuario.getUsuarioLogado();
+        return logado != null && logado.getId().equals(id);
     }
 }

@@ -77,7 +77,10 @@ Cada endpoint exige uma permissão do perfil do usuário (`@PreAuthorize`). Perf
 | Logs de auditoria | ✔ | ✘ |
 
 Quando uma solicitação de voluntariado é aprovada, o sistema cria o login do voluntário:
-**login = CPF da pessoa**, **senha = `voluntario123`**.
+**login = CPF da pessoa**, **senha = `voluntario123`**. O voluntário deve trocar essa senha em `PUT /api/usuarios/me/senha`.
+
+Regras de proteção: nenhum usuário pode desativar a si mesmo, trocar o próprio perfil de acesso ou
+alterar/excluir o perfil que ele mesmo usa (409).
 
 ---
 
@@ -88,13 +91,14 @@ Todas as listagens `GET /api/<recurso>` são **paginadas** (veja a seção 5).
 | Recurso | Endpoints |
 |---|---|
 | Autenticação | `POST /api/auth/login` |
-| Usuários | `GET /api/usuarios/me`, `GET/POST /api/usuarios`, `GET /api/usuarios/ativos`, `GET/PUT/DELETE /api/usuarios/{id}` |
+| Dashboard | `GET /api/dashboard` (contagens feitas no banco; os indicadores que o perfil não pode ver vêm `null`) |
+| Usuários | `GET /api/usuarios/me`, `PUT /api/usuarios/me/senha`, `GET/POST /api/usuarios`, `GET /api/usuarios/ativos`, `GET/PUT/DELETE /api/usuarios/{id}` |
 | Perfis | `GET/POST /api/perfis`, `GET/PUT/DELETE /api/perfis/{id}` |
 | Pessoas | `GET/POST /api/pessoas`, `GET/PUT/DELETE /api/pessoas/{id}`, `GET /api/pessoas/buscar?nome=`, `GET/PUT /api/pessoas/me` |
 | Animais | `GET/POST /api/animais`, `GET/PUT/DELETE /api/animais/{id}`, `GET /api/animais/buscar?nome=`, `GET /api/animais/status/{status}` |
 | Adoções | `GET/POST /api/adocoes`, `GET/PUT/DELETE /api/adocoes/{id}`, `GET /api/adocoes/status/{status}` |
 | Doações | `GET/POST /api/doacoes`, `GET/PUT/DELETE /api/doacoes/{id}`, `GET /api/doacoes/doador/{id}`, `GET /api/doacoes/tipo/{tipo}`, `GET /api/doacoes/periodo?inicio=&fim=` |
-| Ocorrências | `GET/POST /api/ocorrencias`, `GET/PUT/DELETE /api/ocorrencias/{id}`, `POST /api/ocorrencias/{id}/atendimento`, `GET /api/ocorrencias/status/{status}`, `GET /api/ocorrencias/tipo/{tipo}` |
+| Ocorrências | `GET/POST /api/ocorrencias`, `GET/PUT/DELETE /api/ocorrencias/{id}`, `POST /api/ocorrencias/{id}/atendimento`, `GET /api/ocorrencias/minhas`, `GET /api/ocorrencias/status/{status}`, `GET /api/ocorrencias/tipo/{tipo}` |
 | Registros de saúde | `GET/POST /api/registros-saude`, `GET/PUT/DELETE /api/registros-saude/{id}`, `GET /api/registros-saude/animal/{id}`, `GET /api/registros-saude/tipo/{tipo}` |
 | Solicitações de voluntariado | `GET/POST /api/solicitacoes-voluntario`, `GET/PUT /api/solicitacoes-voluntario/{id}`, `GET /api/solicitacoes-voluntario/minhas`, `GET /api/solicitacoes-voluntario/status/{status}`, `POST /api/solicitacoes-voluntario/{id}/aprovar`, `POST /api/solicitacoes-voluntario/{id}/recusar` |
 | Logs de auditoria | `GET /api/logs-auditoria`, `GET /api/logs-auditoria/{id}`, `GET /api/logs-auditoria/usuario/{id}`, `GET /api/logs-auditoria/buscar?acao=`, `GET /api/logs-auditoria/periodo?inicio=&fim=` |
@@ -207,6 +211,7 @@ Resposta:
 | 7. Ocorrências | voluntário assume o atendimento e atualiza a ocorrência atribuída a ele |
 | 8. CEP | WebClient: sucesso, 404 e 400 |
 | 9. Logs | listagem e verbo não permitido (405) |
+| 10. Dashboard e proteções | indicadores por perfil, ocorrências do voluntário, troca de senha, admin não desativa a si mesmo nem altera o próprio perfil (409) |
 
 **Teste de rollback (pasta 6):** a pessoa C recebe um usuário cujo login é o CPF da pessoa B. Ao aprovar a
 solicitação de B, o sistema aprova a solicitação e marca B como voluntária, mas falha ao criar o login de B
@@ -311,7 +316,8 @@ Observações para o frontend:
 - Paginação com `Pageable` e `Page`, limite de tamanho e campos de ordenação permitidos.
 - WebClient + consulta de CEP no ViaCEP.
 - CORS para o frontend React.
-- Testes automatizados (MockMvc e Mockito) e coleção do Postman com 73 requisições.
+- Testes automatizados (MockMvc e Mockito) e coleção do Postman com 86 requisições.
+- Para o frontend: `GET /api/dashboard`, `PUT /api/usuarios/me/senha`, `GET /api/ocorrencias/minhas` e proteção contra o usuário alterar o próprio acesso.
 
 ### Checklist de requisitos
 

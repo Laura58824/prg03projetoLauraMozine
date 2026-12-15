@@ -22,6 +22,11 @@ public interface AnimalRepository extends JpaRepository<Animal, Long> {
 
     List<Animal> findByStatusAndAtivoTrue(StatusAnimalEnum status);
 
+    // Contagens usadas no dashboard (o banco faz o COUNT, sem trazer os registros)
+    long countByAtivoTrue();
+
+    long countByStatusAndAtivoTrue(StatusAnimalEnum status);
+
     public List<Animal> findByNomeContainingIgnoreCase(String nome);
 
 }

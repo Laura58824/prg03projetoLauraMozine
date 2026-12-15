@@ -3,6 +3,7 @@ package br.com.ifba.gestaoanimal.usuario.controller;
 import br.com.ifba.gestaoanimal.infrastructure.dto.PaginaResponseDTO;
 import br.com.ifba.gestaoanimal.infrastructure.util.PaginacaoUtil;
 import br.com.ifba.gestaoanimal.logauditoria.service.LogAuditoriaIService;
+import br.com.ifba.gestaoanimal.usuario.dto.AlterarSenhaRequestDTO;
 import br.com.ifba.gestaoanimal.usuario.dto.UsuarioRequestDTO;
 import br.com.ifba.gestaoanimal.usuario.dto.UsuarioResponseDTO;
 import br.com.ifba.gestaoanimal.usuario.entity.Usuario;
@@ -41,6 +42,15 @@ public class UsuarioController {
     @GetMapping("/me")
     public ResponseEntity<UsuarioResponseDTO> me() {
         return ResponseEntity.ok(UsuarioResponseDTO.fromEntity(sessaoUsuario.getUsuarioLogado()));
+    }
+
+    // O próprio usuário troca a senha (qualquer usuário logado)
+    @PutMapping("/me/senha")
+    public ResponseEntity<Void> alterarMinhaSenha(@Valid @RequestBody AlterarSenhaRequestDTO dto) {
+        Usuario usuario = sessaoUsuario.getUsuarioLogado();
+        usuarioService.alterarSenha(usuario.getId(), dto.getSenhaAtual(), dto.getNovaSenha());
+        logAuditoriaService.registrar(usuario, "Alterou a propria senha");
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping

@@ -14,4 +14,6 @@ public interface UsuarioIService {
     Usuario findById(Long id);
     Usuario autenticar(String login, String senha);
     Usuario findByPessoaId(Long pessoaId);
+
+    void alterarSenha(Long usuarioId, String senhaAtual, String novaSenha);
 }

@@ -19,5 +19,6 @@ public interface OcorrenciaIService {
     List<Ocorrencia> findByTipo(TipoOcorrenciaEnum tipo);
     Ocorrencia registrarAtendimento(Long id, Pessoa voluntario);
     Ocorrencia atualizarOcorrenciaAtribuida(Ocorrencia dados, Long pessoaId);
+    List<Ocorrencia> findByVoluntario(Long pessoaId);
     
 }
