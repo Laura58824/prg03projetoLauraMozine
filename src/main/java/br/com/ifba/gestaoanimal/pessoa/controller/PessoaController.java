@@ -3,6 +3,7 @@ package br.com.ifba.gestaoanimal.pessoa.controller;
 import br.com.ifba.gestaoanimal.infrastructure.dto.PaginaResponseDTO;
 import br.com.ifba.gestaoanimal.infrastructure.util.PaginacaoUtil;
 import br.com.ifba.gestaoanimal.logauditoria.service.LogAuditoriaIService;
+import br.com.ifba.gestaoanimal.pessoa.dto.MeusDadosRequestDTO;
 import br.com.ifba.gestaoanimal.pessoa.dto.PessoaRequestDTO;
 import br.com.ifba.gestaoanimal.pessoa.dto.PessoaResponseDTO;
 import br.com.ifba.gestaoanimal.pessoa.entity.Pessoa;
@@ -105,10 +106,11 @@ public class PessoaController {
 
     @PutMapping("/me")
     @PreAuthorize("hasAuthority('EDITAR_PROPRIOS_DADOS')")
-    public ResponseEntity<PessoaResponseDTO> atualizarMeusDados(@Valid @RequestBody PessoaRequestDTO dto) {
+    public ResponseEntity<PessoaResponseDTO> atualizarMeusDados(@Valid @RequestBody MeusDadosRequestDTO dto) {
         Usuario usuario = sessaoUsuario.getUsuarioLogado();
         Pessoa pessoa = dto.toEntity();
         pessoa.setId(usuario.getPessoa().getId()); // só consegue editar a própria pessoa
+        pessoa.setCpf(usuario.getPessoa().getCpf()); // o CPF não muda por aqui
         Pessoa atualizada = pessoaService.update(pessoa);
         logAuditoriaService.registrar(usuario, "Atualizou os proprios dados (pessoa ID " + atualizada.getId() + ")");
         return ResponseEntity.ok(PessoaResponseDTO.fromEntity(atualizada));
