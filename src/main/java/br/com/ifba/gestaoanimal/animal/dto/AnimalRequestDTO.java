@@ -51,7 +51,8 @@ public class AnimalRequestDTO {
         Animal animal = new Animal();
         animal.setNome(nome);
         animal.setEspecie(especie);
-        animal.setRaca(raca);
+        // raça em branco é salva como "Desconhecida"
+        animal.setRaca(raca == null || raca.isBlank() ? "Desconhecida" : raca.trim());
         animal.setSexo(sexo);
         animal.setIdadeEstimada(idadeEstimada);
         animal.setPorte(porte);
