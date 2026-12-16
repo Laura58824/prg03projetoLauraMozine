@@ -91,6 +91,7 @@ public class AdocaoService implements AdocaoIService {
             Animal animal = adocao.getAnimal();
             animal.setStatus(StatusAnimalEnum.ADOTADO);
             animalRepository.save(animal);
+            recusarOutrosPedidos(adocao);
         }
 
         return adocaoRepository.save(adocao);
@@ -134,6 +135,19 @@ public class AdocaoService implements AdocaoIService {
     private static final List<StatusAdocaoEnum> EM_ANDAMENTO = List.of(
             StatusAdocaoEnum.PENDENTE, StatusAdocaoEnum.ABERTA,
             StatusAdocaoEnum.EM_ANALISE, StatusAdocaoEnum.APROVADA);
+
+    // O animal foi adotado: os outros pedidos em andamento para ele são recusados,
+    // e quem pediu vê o motivo em "Minhas adoções".
+    private void recusarOutrosPedidos(Adocao concluida) {
+        List<Adocao> outros = adocaoRepository.findByAnimalIdAndStatusIn(concluida.getAnimal().getId(), EM_ANDAMENTO);
+        for (Adocao outro : outros) {
+            if (outro.getId().equals(concluida.getId()))
+                continue;
+            outro.setStatus(StatusAdocaoEnum.RECUSADA);
+            outro.setMotivoRecusa("O animal foi adotado por outra pessoa.");
+            adocaoRepository.save(outro);
+        }
+    }
 
     // "Quero adotar": a própria pessoa abre o pedido. Fica PENDENTE e sem responsável
     // até alguém da equipe analisar.

@@ -17,6 +17,11 @@ import java.time.LocalDateTime;
 
 public class Ocorrencia extends PersistenceEntity {
 
+    // Qual animal está envolvido (cachorro, gato...). Pode ficar vazio nas ocorrências antigas.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "especie_animal")
+    private EspecieEnum especieAnimal;
+
     @Column(name = "descricao")
     private String descricao;
 

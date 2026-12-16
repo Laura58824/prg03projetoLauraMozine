@@ -169,4 +169,13 @@ public class OcorrenciaService implements OcorrenciaIService {
         return pessoaRepository.findById(pessoa.getId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pessoa nao encontrada com id: " + pessoa.getId()));
     }
+
+    // Ocorrências que a pessoa registrou (tela "Registrar ocorrência" da pessoa comum)
+    @Override
+    @Transactional(readOnly = true)
+    public List<Ocorrencia> findByRegistradaPor(Long pessoaId) {
+        if (pessoaId == null)
+            throw new IllegalArgumentException("Pessoa e obrigatoria.");
+        return ocorrenciaRepository.findByRegistradaPorId(pessoaId);
+    }
 }

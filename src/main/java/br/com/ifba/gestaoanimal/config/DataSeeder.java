@@ -66,6 +66,8 @@ public class DataSeeder implements CommandLineRunner {
             "SOLICITAR_ADOCAO",                  // demonstrar interesse em adotar e acompanhar
             "VISUALIZAR_NECESSIDADE",            // ver necessidades e orientações de doação
             "SOLICITAR_VOLUNTARIADO",            // pedir para ser voluntário
+            "REGISTRAR_PROPRIA_OCORRENCIA",      // denunciar maus-tratos/abandono e acompanhar as suas
+            "REALIZAR_DOACAO",                   // avisar uma doação e acompanhar se foi recebida
             "VISUALIZAR_PROPRIA_SOLICITACAO",    // acompanhar o pedido de voluntariado
             "EDITAR_PROPRIOS_DADOS");            // atualizar seus próprios dados
 
@@ -132,6 +134,8 @@ public class DataSeeder implements CommandLineRunner {
         //    O Hibernate criou uma regra (CHECK) só com os status daquela época e não atualiza essa regra,
         //    então o banco recusava qualquer adoção PENDENTE. A regra é removida; quem confere o status é o enum.
         executarAjuste("ALTER TABLE adocao DROP CONSTRAINT IF EXISTS adocao_status_check");
+        // 3) As doações cadastradas antes de existir o status foram recebidas pela equipe.
+        executarAjuste("UPDATE doacao SET status = 'RECEBIDA' WHERE status IS NULL");
     }
 
     private void executarAjuste(String sql) {

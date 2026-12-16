@@ -12,7 +12,8 @@ public class DashboardResponseDTO {
     private Long animaisDisponiveis;
     private Long animaisAdotados;
     private Long adocoesPendentes;
-    private Long totalDoacoes;            // quantidade de doações registradas
+    private Long totalDoacoes;            // quantidade de doações recebidas
+    private Long doacoesAguardando;       // avisadas pelo site, esperando a equipe confirmar
     private BigDecimal valorDoacoesFinanceiras;
     private Long ocorrenciasAbertas;
     private Long solicitacoesPendentes;

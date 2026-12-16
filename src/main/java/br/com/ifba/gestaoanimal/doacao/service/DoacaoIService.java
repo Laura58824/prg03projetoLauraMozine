@@ -1,6 +1,7 @@
 package br.com.ifba.gestaoanimal.doacao.service;
 
 import br.com.ifba.gestaoanimal.doacao.entity.Doacao;
+import br.com.ifba.gestaoanimal.enums.StatusDoacaoEnum;
 import br.com.ifba.gestaoanimal.enums.TipoDoacaoEnum;
 import java.time.LocalDate;
 import java.util.List;
@@ -24,4 +25,10 @@ public interface DoacaoIService {
     List<Doacao> findByTipo(TipoDoacaoEnum tipo);
 
     List<Doacao> findByPeriodo(LocalDate inicio, LocalDate fim);
+
+    List<Doacao> findByStatus(StatusDoacaoEnum status);
+
+    List<Doacao> findMinhas(Long pessoaId);
+
+    Doacao confirmarRecebimento(Long id);
 }

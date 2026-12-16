@@ -4,6 +4,7 @@ package br.com.ifba.gestaoanimal.animal.service;
 import br.com.ifba.gestaoanimal.animal.entity.Animal;
 import br.com.ifba.gestaoanimal.enums.EspecieEnum;
 import br.com.ifba.gestaoanimal.enums.PorteEnum;
+import br.com.ifba.gestaoanimal.enums.SexoEnum;
 import br.com.ifba.gestaoanimal.enums.StatusAnimalEnum;
 import java.util.List;
 import org.springframework.data.domain.Page;
@@ -25,7 +26,7 @@ public interface AnimalIService {
 
     List<Animal> findByStatus(StatusAnimalEnum status);
 
-    Page<Animal> findDisponiveis(EspecieEnum especie, PorteEnum porte, Pageable pageable);
+    Page<Animal> findDisponiveis(EspecieEnum especie, PorteEnum porte, SexoEnum sexo, Pageable pageable);
 
 }
 

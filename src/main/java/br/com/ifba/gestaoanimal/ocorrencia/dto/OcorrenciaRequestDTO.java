@@ -1,5 +1,6 @@
 package br.com.ifba.gestaoanimal.ocorrencia.dto;
 
+import br.com.ifba.gestaoanimal.enums.EspecieEnum;
 import br.com.ifba.gestaoanimal.enums.StatusOcorrenciaEnum;
 import br.com.ifba.gestaoanimal.enums.TipoOcorrenciaEnum;
 import br.com.ifba.gestaoanimal.enums.UrgenciaEnum;
@@ -32,6 +33,9 @@ public class OcorrenciaRequestDTO {
     @Pattern(regexp = "[A-Z]{2}", message = "Use a sigla do estado com 2 letras, ex.: BA")
     private String estado;
 
+    // Qual animal (cachorro, gato...). Obrigatório só quando a pessoa comum registra (ver o controller).
+    private EspecieEnum especieAnimal;
+
     @NotNull(message = "O tipo da ocorrência é obrigatório")
     private TipoOcorrenciaEnum tipo;
 
@@ -46,6 +50,7 @@ public class OcorrenciaRequestDTO {
     public Ocorrencia toEntity() {
         Ocorrencia ocorrencia = new Ocorrencia();
         ocorrencia.setDescricao(descricao);
+        ocorrencia.setEspecieAnimal(especieAnimal);
         ocorrencia.setRua(rua);
         ocorrencia.setNumero(numero);
         ocorrencia.setBairro(bairro);

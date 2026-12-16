@@ -2,6 +2,7 @@ package br.com.ifba.gestaoanimal.doacao.service;
 
 import br.com.ifba.gestaoanimal.doacao.entity.Doacao;
 import br.com.ifba.gestaoanimal.doacao.repository.DoacaoRepository;
+import br.com.ifba.gestaoanimal.enums.StatusDoacaoEnum;
 import br.com.ifba.gestaoanimal.enums.TipoDoacaoEnum;
 import br.com.ifba.gestaoanimal.infrastructure.exception.RecursoNaoEncontradoException;
 import br.com.ifba.gestaoanimal.pessoa.repository.PessoaIRepository;
@@ -27,6 +28,9 @@ public class DoacaoService implements DoacaoIService {
     @Transactional
     public Doacao save(Doacao doacao) {
         validar(doacao);
+        // cadastrada pela equipe = já recebida; avisada pelo site chega como AGUARDANDO
+        if (doacao.getStatus() == null)
+            doacao.setStatus(StatusDoacaoEnum.RECEBIDA);
         return doacaoRepository.save(doacao);
     }
 
@@ -36,10 +40,13 @@ public class DoacaoService implements DoacaoIService {
         if (doacao.getId() == null) {
             throw new IllegalArgumentException("Doação sem ID não pode ser atualizada.");
         }
-        if (!doacaoRepository.existsById(doacao.getId())) {
-            throw new RecursoNaoEncontradoException("Doação não encontrada com id: " + doacao.getId());
-        }
+        Doacao original = doacaoRepository.findById(doacao.getId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Doação não encontrada com id: " + doacao.getId()));
         validar(doacao);
+        // status vazio mantém o que estava; a necessidade escolhida pela pessoa não muda
+        if (doacao.getStatus() == null)
+            doacao.setStatus(original.getStatus() != null ? original.getStatus() : StatusDoacaoEnum.RECEBIDA);
+        doacao.setNecessidadeTitulo(original.getNecessidadeTitulo());
         return doacaoRepository.save(doacao);
     }
 
@@ -88,6 +95,32 @@ public class DoacaoService implements DoacaoIService {
     @Transactional(readOnly = true)
     public List<Doacao> findByPeriodo(LocalDate inicio, LocalDate fim) {
         return doacaoRepository.findByDataBetween(inicio, fim);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Doacao> findByStatus(StatusDoacaoEnum status) {
+        if (status == null)
+            throw new IllegalArgumentException("Informe o status.");
+        return doacaoRepository.findByStatus(status);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Doacao> findMinhas(Long pessoaId) {
+        return doacaoRepository.findByDoadorIdOrderByDataDescIdDesc(pessoaId);
+    }
+
+    // A equipe recebeu a doação avisada pelo site
+    @Override
+    @Transactional
+    public Doacao confirmarRecebimento(Long id) {
+        Doacao doacao = findById(id);
+        if (doacao.getStatus() != StatusDoacaoEnum.AGUARDANDO)
+            throw new IllegalStateException("Só dá para confirmar doações que estão aguardando.");
+        doacao.setStatus(StatusDoacaoEnum.RECEBIDA);
+        doacao.setData(LocalDate.now()); // a data passa a ser a do recebimento
+        return doacaoRepository.save(doacao);
     }
 
     private void validar(Doacao doacao) {

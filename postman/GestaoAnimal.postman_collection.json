@@ -4342,6 +4342,273 @@
 					]
 				},
 				{
+					"name": "POST - pessoa comum avisa uma doacao (201, AGUARDANDO)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/doacoes/minhas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"doacoes",
+								"minhas"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{cpfComum}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "senha123",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipo\": \"ALIMENTO\",\n  \"quantidade\": 5,\n  \"unidade\": \"kg\",\n  \"descricao\": \"Ração para filhotes\",\n  \"necessidadeId\": {{necessidadeId}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+									"pm.test(\"AGUARDANDO e com a necessidade\", function () { var j = pm.response.json(); pm.expect(j.status).to.eql(\"AGUARDANDO\"); pm.expect(j.necessidadeTitulo).to.eql(\"Ração para filhotes\"); });",
+									"if (pm.response.code === 201) { pm.collectionVariables.set(\"doacaoComumId\", pm.response.json().id); }"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - doacao em dinheiro sem valor (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/doacoes/minhas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"doacoes",
+								"minhas"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{cpfComum}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "senha123",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipo\": \"FINANCEIRA\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET - minhas doacoes (200)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/doacoes/minhas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"doacoes",
+								"minhas"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{cpfComum}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "senha123",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"Aparece a doacao\", function () { pm.expect(pm.response.json().length).to.be.above(0); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET - pessoa comum NAO ve todas as doacoes (403)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/doacoes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"doacoes"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{cpfComum}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "senha123",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - admin confirma o recebimento (200)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/doacoes/{{doacaoComumId}}/confirmar",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"doacoes",
+								"{{doacaoComumId}}",
+								"confirmar"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"RECEBIDA\", function () { pm.expect(pm.response.json().status).to.eql(\"RECEBIDA\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - confirmar de novo (409)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/doacoes/{{doacaoComumId}}/confirmar",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"doacoes",
+								"{{doacaoComumId}}",
+								"confirmar"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "GET - pessoa comum ve orientacoes (200)",
 					"request": {
 						"method": "GET",
@@ -4412,6 +4679,211 @@
 									"language": "json"
 								}
 							}
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{cpfComum}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "senha123",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - ocorrencia sem dizer o animal (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/ocorrencias/denuncia",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"ocorrencias",
+								"denuncia"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{cpfComum}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "senha123",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"descricao\": \"Cachorro amarrado sem água\",\n  \"tipo\": \"MAUS_TRATOS\",\n  \"urgencia\": \"ALTA\",\n  \"status\": \"CONCLUIDA\",\n  \"rua\": \"Rua A\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"Irecê\",\n  \"estado\": \"BA\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - pessoa comum registra ocorrencia (201)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/ocorrencias/denuncia",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"ocorrencias",
+								"denuncia"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{cpfComum}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "senha123",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"descricao\": \"Cachorro amarrado sem água\",\n  \"tipo\": \"MAUS_TRATOS\",\n  \"urgencia\": \"ALTA\",\n  \"status\": \"CONCLUIDA\",\n  \"rua\": \"Rua A\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"Irecê\",\n  \"estado\": \"BA\",\n  \"especieAnimal\": \"CACHORRO\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+									"pm.test(\"Status forcado para ABERTA e sem voluntario\", function () { var j = pm.response.json(); pm.expect(j.status).to.eql(\"ABERTA\"); pm.expect(j.voluntarioId).to.eql(null); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET - ocorrencias registradas por mim (200)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/ocorrencias/registradas-por-mim",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"ocorrencias",
+								"registradas-por-mim"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{cpfComum}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "senha123",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"Aparece a ocorrencia\", function () { pm.expect(pm.response.json().length).to.be.above(0); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET - pessoa comum NAO ve todas as ocorrencias (403)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/ocorrencias",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"ocorrencias"
+							]
 						},
 						"auth": {
 							"type": "basic",
@@ -4831,6 +5303,10 @@
 		},
 		{
 			"key": "emailComum",
+			"value": ""
+		},
+		{
+			"key": "doacaoComumId",
 			"value": ""
 		}
 	]

@@ -2,6 +2,7 @@ package br.com.ifba.gestaoanimal.doacao.entity;
 
 import br.com.ifba.gestaoanimal.infrastructure.entity.PersistenceEntity;
 import br.com.ifba.gestaoanimal.pessoa.entity.Pessoa;
+import br.com.ifba.gestaoanimal.enums.StatusDoacaoEnum;
 import br.com.ifba.gestaoanimal.enums.TipoDoacaoEnum;
 import jakarta.persistence.*;
 import lombok.*;
@@ -39,5 +40,16 @@ public class Doacao extends PersistenceEntity {
     @ManyToOne
     @JoinColumn(name = "doador_id", nullable = false)
     private Pessoa doador;
+
+    // Aguardando (avisada pelo site), Recebida ou Cancelada.
+    // Sem "nullable = false" porque as doações antigas não tinham status (o DataSeeder marca como RECEBIDA).
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private StatusDoacaoEnum status;
+
+    // Nome da necessidade para a qual a pessoa doou (guardado como texto:
+    // se a necessidade for excluída depois de atendida, a doação continua mostrando para o que foi)
+    @Column(name = "necessidade_titulo", length = 100)
+    private String necessidadeTitulo;
 
 }

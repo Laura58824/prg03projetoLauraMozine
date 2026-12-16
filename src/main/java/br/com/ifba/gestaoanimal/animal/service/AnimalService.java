@@ -4,12 +4,14 @@ import br.com.ifba.gestaoanimal.animal.entity.Animal;
 import br.com.ifba.gestaoanimal.animal.repository.AnimalRepository;
 import br.com.ifba.gestaoanimal.enums.EspecieEnum;
 import br.com.ifba.gestaoanimal.enums.PorteEnum;
+import br.com.ifba.gestaoanimal.enums.SexoEnum;
 import br.com.ifba.gestaoanimal.enums.StatusAnimalEnum;
 import br.com.ifba.gestaoanimal.infrastructure.exception.RecursoNaoEncontradoException;
 import br.com.ifba.gestaoanimal.ocorrencia.entity.Ocorrencia;
 import br.com.ifba.gestaoanimal.ocorrencia.repository.OcorrenciaIRepository;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -125,17 +127,17 @@ public class AnimalService implements AnimalIService {
     }
 
 
-    // Só animais ativos e com status DISPONIVEL (a pessoa comum não vê os outros)
+    // Só animais ativos e com status DISPONIVEL (a pessoa comum não vê os outros).
+    // Busca "por exemplo": monta um animal com os filtros escolhidos; o que ficar nulo não filtra.
     @Override
     @Transactional(readOnly = true)
-    public Page<Animal> findDisponiveis(EspecieEnum especie, PorteEnum porte, Pageable pageable) {
-        StatusAnimalEnum disponivel = StatusAnimalEnum.DISPONIVEL;
-        if (especie != null && porte != null)
-            return animalRepository.findByStatusAndEspecieAndPorteAndAtivoTrue(disponivel, especie, porte, pageable);
-        if (especie != null)
-            return animalRepository.findByStatusAndEspecieAndAtivoTrue(disponivel, especie, pageable);
-        if (porte != null)
-            return animalRepository.findByStatusAndPorteAndAtivoTrue(disponivel, porte, pageable);
-        return animalRepository.findByStatusAndAtivoTrue(disponivel, pageable);
+    public Page<Animal> findDisponiveis(EspecieEnum especie, PorteEnum porte, SexoEnum sexo, Pageable pageable) {
+        Animal filtro = new Animal();
+        filtro.setStatus(StatusAnimalEnum.DISPONIVEL);
+        filtro.setAtivo(true);
+        filtro.setEspecie(especie);
+        filtro.setPorte(porte);
+        filtro.setSexo(sexo);
+        return animalRepository.findAll(Example.of(filtro), pageable);
     }
 }

@@ -1,6 +1,7 @@
 package br.com.ifba.gestaoanimal.doacao.dto;
 
 import br.com.ifba.gestaoanimal.doacao.entity.Doacao;
+import br.com.ifba.gestaoanimal.enums.StatusDoacaoEnum;
 import br.com.ifba.gestaoanimal.enums.TipoDoacaoEnum;
 import br.com.ifba.gestaoanimal.pessoa.entity.Pessoa;
 import jakarta.validation.constraints.*;
@@ -34,6 +35,9 @@ public class DoacaoRequestDTO {
     @NotNull(message = "O doador é obrigatório")
     private Long doadorId;
 
+    // Opcional: no cadastro pela equipe vira RECEBIDA; na edição, vazio mantém o que estava
+    private StatusDoacaoEnum status;
+
     public Doacao toEntity() {
         Doacao doacao = new Doacao();
         doacao.setTipo(tipo);
@@ -42,6 +46,7 @@ public class DoacaoRequestDTO {
         doacao.setQuantidade(quantidade);
         doacao.setUnidade(unidade);
         doacao.setData(data);
+        doacao.setStatus(status);
         if (doadorId != null) {
             Pessoa doador = new Pessoa();
             doador.setId(doadorId);

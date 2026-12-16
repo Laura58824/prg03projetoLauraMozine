@@ -1,5 +1,6 @@
 package br.com.ifba.gestaoanimal.ocorrencia.dto;
 
+import br.com.ifba.gestaoanimal.enums.EspecieEnum;
 import br.com.ifba.gestaoanimal.enums.StatusOcorrenciaEnum;
 import br.com.ifba.gestaoanimal.enums.TipoOcorrenciaEnum;
 import br.com.ifba.gestaoanimal.enums.UrgenciaEnum;
@@ -13,6 +14,7 @@ public class OcorrenciaResponseDTO {
 
     private Long id;
     private String descricao;
+    private EspecieEnum especieAnimal;
     private String rua;
     private String numero;
     private String bairro;
@@ -32,6 +34,7 @@ public class OcorrenciaResponseDTO {
         OcorrenciaResponseDTO dto = new OcorrenciaResponseDTO();
         dto.setId(ocorrencia.getId());
         dto.setDescricao(ocorrencia.getDescricao());
+        dto.setEspecieAnimal(ocorrencia.getEspecieAnimal());
         dto.setRua(ocorrencia.getRua());
         dto.setNumero(ocorrencia.getNumero());
         dto.setBairro(ocorrencia.getBairro());

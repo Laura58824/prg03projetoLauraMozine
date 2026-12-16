@@ -52,6 +52,35 @@ public class OcorrenciaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(OcorrenciaResponseDTO.fromEntity(salva));
     }
 
+    // Denúncia feita pela pessoa comum: ela só informa o que aconteceu e onde.
+    // Status, voluntário e data de atendimento são da equipe, então são ignorados aqui.
+    @PostMapping("/denuncia")
+    @PreAuthorize("hasAuthority('REGISTRAR_PROPRIA_OCORRENCIA')")
+    public ResponseEntity<OcorrenciaResponseDTO> denunciar(@Valid @RequestBody OcorrenciaRequestDTO dto) {
+        if (dto.getEspecieAnimal() == null)
+            throw new IllegalArgumentException("Informe qual é o animal (cachorro, gato...).");
+        Usuario usuario = sessaoUsuario.getUsuarioLogado();
+        Ocorrencia ocorrencia = dto.toEntity();
+        ocorrencia.setStatus(null);          // o service coloca ABERTA
+        ocorrencia.setVoluntario(null);
+        ocorrencia.setDataAtendimento(null);
+        ocorrencia.setRegistradaPor(usuario.getPessoa());
+        Ocorrencia salva = ocorrenciaService.save(ocorrencia);
+        logAuditoriaService.registrar(usuario,
+                "Registrou ocorrência pelo site (ID " + salva.getId() + ") - tipo: " + salva.getTipo());
+        return ResponseEntity.status(HttpStatus.CREATED).body(OcorrenciaResponseDTO.fromEntity(salva));
+    }
+
+    // Ocorrências que a pessoa logada registrou
+    @GetMapping("/registradas-por-mim")
+    @PreAuthorize("hasAuthority('REGISTRAR_PROPRIA_OCORRENCIA')")
+    public ResponseEntity<List<OcorrenciaResponseDTO>> registradasPorMim() {
+        Long pessoaId = sessaoUsuario.getUsuarioLogado().getPessoa().getId();
+        return ResponseEntity.ok(ocorrenciaService.findByRegistradaPor(pessoaId).stream()
+                .map(OcorrenciaResponseDTO::fromEntity)
+                .toList());
+    }
+
     // GET ?page=0&size=10&sort=dataRegistro,desc  (página começa em 0; no máximo 50 registros por página)
     @GetMapping
     @PreAuthorize("hasAuthority('VISUALIZAR_OCORRENCIA')")

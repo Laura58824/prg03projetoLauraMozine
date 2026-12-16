@@ -6,6 +6,7 @@ import br.com.ifba.gestaoanimal.dashboard.dto.DashboardResponseDTO;
 import br.com.ifba.gestaoanimal.doacao.repository.DoacaoRepository;
 import br.com.ifba.gestaoanimal.enums.StatusAdocaoEnum;
 import br.com.ifba.gestaoanimal.enums.StatusAnimalEnum;
+import br.com.ifba.gestaoanimal.enums.StatusDoacaoEnum;
 import br.com.ifba.gestaoanimal.enums.StatusOcorrenciaEnum;
 import br.com.ifba.gestaoanimal.enums.StatusSolicitacaoEnum;
 import br.com.ifba.gestaoanimal.enums.TipoDoacaoEnum;
@@ -55,7 +56,8 @@ public class DashboardService {
             dto.setAdocoesPendentes(adocaoRepository.countByStatus(StatusAdocaoEnum.PENDENTE));
         }
         if (sessaoUsuario.temPermissao("GERENCIAR_DOACAO")) {
-            dto.setTotalDoacoes(doacaoRepository.count());
+            dto.setTotalDoacoes(doacaoRepository.contarRecebidas());
+            dto.setDoacoesAguardando(doacaoRepository.countByStatus(StatusDoacaoEnum.AGUARDANDO));
             dto.setValorDoacoesFinanceiras(doacaoRepository.somarValorPorTipo(TipoDoacaoEnum.FINANCEIRA));
         }
         if (sessaoUsuario.temPermissao("VISUALIZAR_OCORRENCIA")) {

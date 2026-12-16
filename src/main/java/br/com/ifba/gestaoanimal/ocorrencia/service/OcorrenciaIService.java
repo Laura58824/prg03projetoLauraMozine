@@ -20,5 +20,6 @@ public interface OcorrenciaIService {
     Ocorrencia registrarAtendimento(Long id, Pessoa voluntario);
     Ocorrencia atualizarOcorrenciaAtribuida(Ocorrencia dados, Long pessoaId);
     List<Ocorrencia> findByVoluntario(Long pessoaId);
+    List<Ocorrencia> findByRegistradaPor(Long pessoaId);
     
 }
