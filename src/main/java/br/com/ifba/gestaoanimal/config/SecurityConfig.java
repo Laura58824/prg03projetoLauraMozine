@@ -64,6 +64,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // única rota liberada: o login (confere usuário e senha e devolve os dados do usuário)
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        // "Criar conta": a pessoa ainda não tem login, então essa rota é pública
+                        .requestMatchers(HttpMethod.POST, "/api/auth/cadastro").permitAll()
                         .requestMatchers("/error").permitAll()
                         // todo o resto exige estar logado; a permissão específica é checada em cada endpoint
                         .anyRequest().authenticated())

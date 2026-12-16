@@ -41,8 +41,14 @@ public class Adocao extends PersistenceEntity {
     @JoinColumn(name = "adotante_id", nullable = false)
     private Pessoa adotante;
 
+    // Fica vazio quando a própria pessoa pede a adoção pelo site;
+    // é preenchido com quem analisar o pedido
     @ManyToOne
-    @JoinColumn(name = "responsavel_id", nullable = false)
+    @JoinColumn(name = "responsavel_id")
     private Pessoa responsavel;
+
+    // Mensagem escrita pela pessoa no "Quero adotar"
+    @Column(name = "mensagem_interesse", length = 500)
+    private String mensagemInteresse;
 
 }

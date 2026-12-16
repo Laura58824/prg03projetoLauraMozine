@@ -19,7 +19,8 @@ public class AdocaoRequestDTO {
     @NotNull(message = "O adotante é obrigatório")
     private Long adotanteId;
 
-    @NotNull(message = "O responsável é obrigatório")
+    // No cadastro feito pelo admin o service exige o responsável.
+    // Na edição, se vier vazio, o controller usa quem está logado.
     private Long responsavelId;
     private StatusAdocaoEnum status;
 

@@ -9,6 +9,12 @@ public interface AdocaoRepository extends JpaRepository<Adocao, Long> {
     
     List<Adocao> findByStatus(StatusAdocaoEnum status);
 
+    // Adoções pedidas por uma pessoa (tela "Minhas adoções")
+    List<Adocao> findByAdotanteIdOrderByDataAberturaDesc(Long adotanteId);
+
+    // Confere se a pessoa já tem um pedido em andamento para o mesmo animal
+    boolean existsByAdotanteIdAndAnimalIdAndStatusIn(Long adotanteId, Long animalId, List<StatusAdocaoEnum> status);
+
     // Contagem usada no dashboard
     long countByStatus(StatusAdocaoEnum status);
     

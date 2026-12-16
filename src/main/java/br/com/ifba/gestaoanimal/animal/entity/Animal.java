@@ -63,4 +63,9 @@ public class Animal extends PersistenceEntity {
     
     @Column(name = "ativo", nullable = false)
     private Boolean ativo = true;
+
+    // Tipo da foto (ex.: image/jpeg). Fica vazio quando o animal não tem foto.
+    // A imagem em si fica na tabela animal_foto.
+    @Column(name = "foto_tipo", length = 30)
+    private String fotoTipo;
     }

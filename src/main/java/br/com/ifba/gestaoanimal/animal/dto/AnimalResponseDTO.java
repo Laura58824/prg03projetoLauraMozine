@@ -25,6 +25,7 @@ public class AnimalResponseDTO {
     private LocalDate dataEntrada;
     private Long ocorrenciaId;
     private Boolean ativo;
+    private boolean temFoto; // a imagem é buscada em GET /api/animais/{id}/foto
 
     public static AnimalResponseDTO fromEntity(Animal animal) {
         AnimalResponseDTO dto = new AnimalResponseDTO();
@@ -41,6 +42,7 @@ public class AnimalResponseDTO {
         dto.setDataEntrada(animal.getDataEntrada());
         dto.setOcorrenciaId(animal.getOcorrencia() != null ? animal.getOcorrencia().getId() : null);
         dto.setAtivo(animal.getAtivo());
+        dto.setTemFoto(animal.getFotoTipo() != null);
         return dto;
     }
 }

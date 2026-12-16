@@ -19,6 +19,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 // Captura as exceções lançadas nos controllers REST e converte no status HTTP correto.
@@ -114,6 +115,12 @@ public class GlobalExceptionHandler {
     // ---------- 409 Conflict ----------
 
     // Regra de negócio violada (CPF repetido, registro já inativo, animal já adotado...)
+    // Foto maior que o limite do application.properties
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> arquivoGrande(MaxUploadSizeExceededException e) {
+        return resposta(HttpStatus.BAD_REQUEST, "A foto deve ter no máximo 2 MB.");
+    }
+
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>> conflito(IllegalStateException e) {
         return resposta(HttpStatus.CONFLICT, e.getMessage());

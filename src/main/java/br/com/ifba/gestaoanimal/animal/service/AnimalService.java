@@ -2,6 +2,8 @@ package br.com.ifba.gestaoanimal.animal.service;
 
 import br.com.ifba.gestaoanimal.animal.entity.Animal;
 import br.com.ifba.gestaoanimal.animal.repository.AnimalRepository;
+import br.com.ifba.gestaoanimal.enums.EspecieEnum;
+import br.com.ifba.gestaoanimal.enums.PorteEnum;
 import br.com.ifba.gestaoanimal.enums.StatusAnimalEnum;
 import br.com.ifba.gestaoanimal.infrastructure.exception.RecursoNaoEncontradoException;
 import br.com.ifba.gestaoanimal.ocorrencia.entity.Ocorrencia;
@@ -122,4 +124,18 @@ public class AnimalService implements AnimalIService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Ocorrencia nao encontrada com id: " + ocorrencia.getId()));
     }
 
+
+    // Só animais ativos e com status DISPONIVEL (a pessoa comum não vê os outros)
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Animal> findDisponiveis(EspecieEnum especie, PorteEnum porte, Pageable pageable) {
+        StatusAnimalEnum disponivel = StatusAnimalEnum.DISPONIVEL;
+        if (especie != null && porte != null)
+            return animalRepository.findByStatusAndEspecieAndPorteAndAtivoTrue(disponivel, especie, porte, pageable);
+        if (especie != null)
+            return animalRepository.findByStatusAndEspecieAndAtivoTrue(disponivel, especie, pageable);
+        if (porte != null)
+            return animalRepository.findByStatusAndPorteAndAtivoTrue(disponivel, porte, pageable);
+        return animalRepository.findByStatusAndAtivoTrue(disponivel, pageable);
+    }
 }

@@ -47,6 +47,9 @@ public class DashboardService {
             dto.setTotalAnimais(animalRepository.countByAtivoTrue());
             dto.setAnimaisDisponiveis(animalRepository.countByStatusAndAtivoTrue(StatusAnimalEnum.DISPONIVEL));
             dto.setAnimaisAdotados(animalRepository.countByStatusAndAtivoTrue(StatusAnimalEnum.ADOTADO));
+        } else if (sessaoUsuario.temPermissao("VISUALIZAR_ANIMAL_DISPONIVEL")) {
+            // a pessoa comum só vê quantos animais estão esperando um lar
+            dto.setAnimaisDisponiveis(animalRepository.countByStatusAndAtivoTrue(StatusAnimalEnum.DISPONIVEL));
         }
         if (sessaoUsuario.temPermissao("VISUALIZAR_ADOCAO")) {
             dto.setAdocoesPendentes(adocaoRepository.countByStatus(StatusAdocaoEnum.PENDENTE));

@@ -16,6 +16,7 @@ public class AdocaoResponseDTO {
     private StatusAdocaoEnum status;
     private String observacoesEntrevista;
     private String motivoRecusa;
+    private String mensagemInteresse;
     private Long animalId;
     private String animalNome;
     private Long adotanteId;
@@ -31,6 +32,7 @@ public class AdocaoResponseDTO {
         dto.setStatus(adocao.getStatus());
         dto.setObservacoesEntrevista(adocao.getObservacoesEntrevista());
         dto.setMotivoRecusa(adocao.getMotivoRecusa());
+        dto.setMensagemInteresse(adocao.getMensagemInteresse());
         if (adocao.getAnimal() != null) {
             dto.setAnimalId(adocao.getAnimal().getId());
             dto.setAnimalNome(adocao.getAnimal().getNome());

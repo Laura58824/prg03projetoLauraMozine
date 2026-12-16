@@ -5,6 +5,7 @@ import br.com.ifba.gestaoanimal.infrastructure.dto.PaginaResponseDTO;
 import br.com.ifba.gestaoanimal.infrastructure.util.PaginacaoUtil;
 import br.com.ifba.gestaoanimal.logauditoria.service.LogAuditoriaIService;
 import br.com.ifba.gestaoanimal.solicitacaovoluntario.dto.AnaliseSolicitacaoRequestDTO;
+import br.com.ifba.gestaoanimal.solicitacaovoluntario.dto.MinhaSolicitacaoRequestDTO;
 import br.com.ifba.gestaoanimal.solicitacaovoluntario.dto.SolicitacaoVoluntarioRequestDTO;
 import br.com.ifba.gestaoanimal.solicitacaovoluntario.dto.SolicitacaoVoluntarioResponseDTO;
 import br.com.ifba.gestaoanimal.solicitacaovoluntario.entity.SolicitacaoVoluntario;
@@ -60,7 +61,20 @@ public class SolicitacaoVoluntarioController {
         return ResponseEntity.ok(PaginaResponseDTO.of(pagina));
     }
 
-    // Solicitações da própria pessoa logada (usado pelo voluntário)
+    // "Quero ser voluntário": a pessoa logada faz o próprio pedido
+    @PostMapping("/minhas")
+    @PreAuthorize("hasAuthority('SOLICITAR_VOLUNTARIADO')")
+    public ResponseEntity<SolicitacaoVoluntarioResponseDTO> solicitar(@Valid @RequestBody MinhaSolicitacaoRequestDTO dto) {
+        Usuario usuario = sessaoUsuario.getUsuarioLogado();
+        SolicitacaoVoluntario solicitacao = new SolicitacaoVoluntario();
+        solicitacao.setSolicitante(usuario.getPessoa());
+        solicitacao.setMotivacao(dto.getMotivacao().trim());
+        SolicitacaoVoluntario salva = solicitacaoService.save(solicitacao); // mesmas regras: sem pedido pendente repetido
+        logAuditoriaService.registrar(usuario, "Pediu para ser voluntário(a) (solicitação ID " + salva.getId() + ")");
+        return ResponseEntity.status(HttpStatus.CREATED).body(SolicitacaoVoluntarioResponseDTO.fromEntity(salva));
+    }
+
+    // Solicitações da própria pessoa logada (usado pelo voluntário e pela pessoa comum)
     @GetMapping("/minhas")
     @PreAuthorize("hasAuthority('VISUALIZAR_PROPRIA_SOLICITACAO')")
     public ResponseEntity<List<SolicitacaoVoluntarioResponseDTO>> minhas() {

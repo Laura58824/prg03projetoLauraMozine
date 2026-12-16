@@ -1,6 +1,7 @@
 package br.com.ifba.gestaoanimal.adocao.controller;
 
 import br.com.ifba.gestaoanimal.adocao.dto.AdocaoRequestDTO;
+import br.com.ifba.gestaoanimal.adocao.dto.InteresseAdocaoRequestDTO;
 import br.com.ifba.gestaoanimal.adocao.dto.AdocaoResponseDTO;
 import br.com.ifba.gestaoanimal.adocao.entity.Adocao;
 import br.com.ifba.gestaoanimal.adocao.service.AdocaoIService;
@@ -8,6 +9,7 @@ import br.com.ifba.gestaoanimal.enums.StatusAdocaoEnum;
 import br.com.ifba.gestaoanimal.infrastructure.dto.PaginaResponseDTO;
 import br.com.ifba.gestaoanimal.infrastructure.util.PaginacaoUtil;
 import br.com.ifba.gestaoanimal.logauditoria.service.LogAuditoriaIService;
+import br.com.ifba.gestaoanimal.usuario.entity.Usuario;
 import br.com.ifba.gestaoanimal.usuario.util.SessaoUsuario;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -57,6 +59,26 @@ public class AdocaoController {
         return ResponseEntity.ok(PaginaResponseDTO.of(pagina));
     }
 
+    // "Quero adotar": a pessoa logada demonstra interesse em um animal disponível
+    @PostMapping("/interesse")
+    @PreAuthorize("hasAuthority('SOLICITAR_ADOCAO')")
+    public ResponseEntity<AdocaoResponseDTO> registrarInteresse(@Valid @RequestBody InteresseAdocaoRequestDTO dto) {
+        Usuario usuario = sessaoUsuario.getUsuarioLogado();
+        Adocao salva = adocaoService.registrarInteresse(dto.getAnimalId(), usuario.getPessoa(), dto.getMensagem().trim());
+        logAuditoriaService.registrar(usuario, "Pediu a adoção do animal ID " + dto.getAnimalId() + " (adoção ID " + salva.getId() + ")");
+        return ResponseEntity.status(HttpStatus.CREATED).body(AdocaoResponseDTO.fromEntity(salva));
+    }
+
+    // Pedidos de adoção da pessoa logada
+    @GetMapping("/minhas")
+    @PreAuthorize("hasAuthority('SOLICITAR_ADOCAO')")
+    public ResponseEntity<List<AdocaoResponseDTO>> minhas() {
+        Long pessoaId = sessaoUsuario.getUsuarioLogado().getPessoa().getId();
+        return ResponseEntity.ok(adocaoService.findByAdotante(pessoaId).stream()
+                .map(AdocaoResponseDTO::fromEntity)
+                .toList());
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('VISUALIZAR_ADOCAO')")
     public ResponseEntity<AdocaoResponseDTO> findById(@PathVariable Long id) {
@@ -78,6 +100,9 @@ public class AdocaoController {
     public ResponseEntity<AdocaoResponseDTO> update(@PathVariable Long id, @Valid @RequestBody AdocaoRequestDTO dto) {
         Adocao adocao = dto.toEntity();
         adocao.setId(id);
+        // Pedido feito pelo site chega sem responsável: quem analisa vira o responsável
+        if (adocao.getResponsavel() == null)
+            adocao.setResponsavel(sessaoUsuario.getUsuarioLogado().getPessoa());
         Adocao atualizada = adocaoService.update(adocao);
         logAuditoriaService.registrar(sessaoUsuario.getUsuarioLogado(),
                 "Editou adoção (ID " + atualizada.getId() + ") - status: " + atualizada.getStatus());

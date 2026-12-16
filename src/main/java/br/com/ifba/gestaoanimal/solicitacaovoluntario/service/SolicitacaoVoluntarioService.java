@@ -190,7 +190,10 @@ public class SolicitacaoVoluntarioService implements SolicitacaoVoluntarioIServi
             // A senha não é mostrada no console por segurança
             System.out.println("[SolicitacaoVoluntario] Login criado para " + pessoa.getNome()
                     + " (login: CPF da pessoa).");
-        } else {
+        } else if (usuario.getPerfil() != null
+                && "Pessoa comum".equalsIgnoreCase(usuario.getPerfil().getDescricao())) {
+            // Só quem é "Pessoa comum" passa a ser Voluntário.
+            // Outros perfis (ex.: Administrador) não são trocados para não perderem acesso.
             usuario.setPerfil(perfilVoluntario);
             // Salva direto pelo repository para não mexer na senha (já criptografada) do usuário
             usuarioRepository.save(usuario);

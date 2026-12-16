@@ -45,7 +45,7 @@ public class DataSeeder implements CommandLineRunner {
             "VISUALIZAR_REGISTRO_SAUDE", "CADASTRAR_REGISTRO_SAUDE", "EDITAR_REGISTRO_SAUDE", "DESATIVAR_REGISTRO_SAUDE",
             "GERENCIAR_DOACAO", "GERENCIAR_USUARIO", "APROVAR_VOLUNTARIO",
             "VISUALIZAR_PROPRIA_SOLICITACAO", "EDITAR_PROPRIOS_DADOS",
-            "VISUALIZAR_LOG_AUDITORIA");
+            "VISUALIZAR_LOG_AUDITORIA", "GERENCIAR_NECESSIDADE");
 
     // Voluntário: só o que foi definido na tabela de permissões do projeto
     private static final String PERMISSOES_VOLUNTARIO = String.join(",",
@@ -56,10 +56,20 @@ public class DataSeeder implements CommandLineRunner {
             "ATENDER_OCORRENCIA",                // registrar atendimento de ocorrência
             "ATUALIZAR_OCORRENCIA_ATRIBUIDA");   // atualizar ocorrência atribuída a ele
 
+    // Pessoa comum: quem se cadastra sozinha pela tela "Criar conta"
+    private static final String PERMISSOES_PESSOA_COMUM = String.join(",",
+            "VISUALIZAR_ANIMAL_DISPONIVEL",      // conhecer os animais disponíveis para adoção
+            "SOLICITAR_ADOCAO",                  // demonstrar interesse em adotar e acompanhar
+            "VISUALIZAR_NECESSIDADE",            // ver necessidades e orientações de doação
+            "SOLICITAR_VOLUNTARIADO",            // pedir para ser voluntário
+            "VISUALIZAR_PROPRIA_SOLICITACAO",    // acompanhar o pedido de voluntariado
+            "EDITAR_PROPRIOS_DADOS");            // atualizar seus próprios dados
+
     @Override
     public void run(String... args) {
         PerfilUsuario perfilAdmin = seedPerfil("Administrador", PERMISSOES_ADMIN);
         seedPerfil("Voluntário", PERMISSOES_VOLUNTARIO);
+        seedPerfil("Pessoa comum", PERMISSOES_PESSOA_COMUM);
         Pessoa pessoaAdmin = seedPessoaAdmin();
         seedUsuarioAdmin(perfilAdmin, pessoaAdmin);
     }

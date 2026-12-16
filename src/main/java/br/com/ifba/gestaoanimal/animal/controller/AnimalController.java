@@ -4,6 +4,8 @@ import br.com.ifba.gestaoanimal.animal.dto.AnimalRequestDTO;
 import br.com.ifba.gestaoanimal.animal.dto.AnimalResponseDTO;
 import br.com.ifba.gestaoanimal.animal.entity.Animal;
 import br.com.ifba.gestaoanimal.animal.service.AnimalIService;
+import br.com.ifba.gestaoanimal.enums.EspecieEnum;
+import br.com.ifba.gestaoanimal.enums.PorteEnum;
 import br.com.ifba.gestaoanimal.enums.StatusAnimalEnum;
 import br.com.ifba.gestaoanimal.infrastructure.dto.PaginaResponseDTO;
 import br.com.ifba.gestaoanimal.infrastructure.util.PaginacaoUtil;
@@ -54,6 +56,19 @@ public class AnimalController {
             @PageableDefault(size = 10, sort = "nome", direction = Sort.Direction.ASC) Pageable pageable) {
         PaginacaoUtil.validarOrdenacao(pageable, CAMPOS_ORDENACAO);
         Page<AnimalResponseDTO> pagina = animalService.findAll(pageable).map(AnimalResponseDTO::fromEntity);
+        return ResponseEntity.ok(PaginaResponseDTO.of(pagina));
+    }
+
+    // Animais disponíveis para adoção (usado pela pessoa comum)
+    // GET /api/animais/disponiveis?especie=GATO&porte=PEQUENO&page=0&size=6
+    @GetMapping("/disponiveis")
+    @PreAuthorize("hasAnyAuthority('VISUALIZAR_ANIMAL_DISPONIVEL', 'VISUALIZAR_ANIMAL')")
+    public ResponseEntity<PaginaResponseDTO<AnimalResponseDTO>> findDisponiveis(
+            @RequestParam(required = false) EspecieEnum especie,
+            @RequestParam(required = false) PorteEnum porte,
+            @PageableDefault(size = 6, sort = "nome", direction = Sort.Direction.ASC) Pageable pageable) {
+        PaginacaoUtil.validarOrdenacao(pageable, CAMPOS_ORDENACAO);
+        Page<AnimalResponseDTO> pagina = animalService.findDisponiveis(especie, porte, pageable).map(AnimalResponseDTO::fromEntity);
         return ResponseEntity.ok(PaginaResponseDTO.of(pagina));
     }
 

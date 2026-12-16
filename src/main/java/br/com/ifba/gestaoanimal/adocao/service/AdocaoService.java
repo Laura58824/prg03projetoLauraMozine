@@ -74,6 +74,7 @@ public class AdocaoService implements AdocaoIService {
        
         adocao.setDataAbertura(original.getDataAbertura());
         adocao.setAnimal(original.getAnimal());
+        adocao.setMensagemInteresse(original.getMensagemInteresse()); // escrita pelo interessado, não muda
 
      
         if (adocao.getAdotante() == null)
@@ -127,6 +128,46 @@ public class AdocaoService implements AdocaoIService {
         if (status == null)
             throw new IllegalArgumentException("Status nao pode ser nulo.");
         return adocaoRepository.findByStatus(status);
+    }
+
+    // Status em que o pedido ainda está "em andamento"
+    private static final List<StatusAdocaoEnum> EM_ANDAMENTO = List.of(
+            StatusAdocaoEnum.PENDENTE, StatusAdocaoEnum.ABERTA,
+            StatusAdocaoEnum.EM_ANALISE, StatusAdocaoEnum.APROVADA);
+
+    // "Quero adotar": a própria pessoa abre o pedido. Fica PENDENTE e sem responsável
+    // até alguém da equipe analisar.
+    @Override
+    @Transactional
+    public Adocao registrarInteresse(Long animalId, Pessoa adotante, String mensagem) {
+        if (animalId == null)
+            throw new IllegalArgumentException("Escolha o animal.");
+        if (adotante == null || adotante.getId() == null)
+            throw new IllegalStateException("Não foi possível identificar quem está pedindo a adoção. Faça login novamente.");
+
+        Animal animal = animalRepository.findById(animalId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Animal nao encontrado com id: " + animalId));
+        if (!Boolean.TRUE.equals(animal.getAtivo()) || animal.getStatus() != StatusAnimalEnum.DISPONIVEL)
+            throw new IllegalStateException("Este animal não está disponível para adoção.");
+        if (adocaoRepository.existsByAdotanteIdAndAnimalIdAndStatusIn(adotante.getId(), animalId, EM_ANDAMENTO))
+            throw new IllegalStateException("Você já tem um pedido de adoção em andamento para este animal.");
+
+        Adocao adocao = new Adocao();
+        adocao.setAnimal(animal);
+        adocao.setAdotante(adotante);
+        adocao.setResponsavel(null);
+        adocao.setMensagemInteresse(mensagem);
+        adocao.setStatus(StatusAdocaoEnum.PENDENTE);
+        adocao.setDataAbertura(LocalDate.now());
+        return adocaoRepository.save(adocao);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Adocao> findByAdotante(Long adotanteId) {
+        if (adotanteId == null)
+            throw new IllegalArgumentException("Adotante e obrigatorio.");
+        return adocaoRepository.findByAdotanteIdOrderByDataAberturaDesc(adotanteId);
     }
 
     // A pessoa chega só com o id; aqui buscamos o registro completo no banco
