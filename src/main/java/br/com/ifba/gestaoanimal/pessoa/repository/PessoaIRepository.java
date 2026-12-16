@@ -19,4 +19,9 @@ public interface PessoaIRepository extends JpaRepository<Pessoa, Long> {
     List<Pessoa> findByNomeContainingIgnoreCase(String nome);
     
     boolean existsByCpf(String cpf);
+
+    // O e-mail serve para entrar no sistema, então não pode repetir
+    boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 }

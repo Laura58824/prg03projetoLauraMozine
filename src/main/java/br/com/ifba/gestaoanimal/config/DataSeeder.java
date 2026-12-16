@@ -7,6 +7,7 @@ import br.com.ifba.gestaoanimal.pessoa.repository.PessoaIRepository;
 import br.com.ifba.gestaoanimal.usuario.entity.Usuario;
 import br.com.ifba.gestaoanimal.usuario.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,6 +28,9 @@ public class DataSeeder implements CommandLineRunner {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private static final String ADMIN_LOGIN = "admin";
     private static final String ADMIN_CPF = "00000000000";
@@ -67,6 +71,7 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        ajustarBanco();
         PerfilUsuario perfilAdmin = seedPerfil("Administrador", PERMISSOES_ADMIN);
         seedPerfil("Voluntário", PERMISSOES_VOLUNTARIO);
         seedPerfil("Pessoa comum", PERMISSOES_PESSOA_COMUM);
@@ -116,5 +121,24 @@ public class DataSeeder implements CommandLineRunner {
 
         // A senha não é mostrada no console por segurança
         System.out.println("[DataSeeder] Usuario admin criado. Login: " + ADMIN_LOGIN);
+    }
+
+    // Ajustes no banco que o ddl-auto=update não faz sozinho: ele cria tabelas e colunas novas,
+    // mas não altera o que já existe. Podem rodar toda vez (se já estiver certo, o PostgreSQL não faz nada).
+    private void ajustarBanco() {
+        // 1) O pedido de adoção feito pela pessoa comum nasce sem responsável: a coluna precisa aceitar vazio.
+        executarAjuste("ALTER TABLE adocao ALTER COLUMN responsavel_id DROP NOT NULL");
+        // 2) Quando a tabela adocao foi criada, o status PENDENTE ainda não existia no StatusAdocaoEnum.
+        //    O Hibernate criou uma regra (CHECK) só com os status daquela época e não atualiza essa regra,
+        //    então o banco recusava qualquer adoção PENDENTE. A regra é removida; quem confere o status é o enum.
+        executarAjuste("ALTER TABLE adocao DROP CONSTRAINT IF EXISTS adocao_status_check");
+    }
+
+    private void executarAjuste(String sql) {
+        try {
+            jdbcTemplate.execute(sql);
+        } catch (Exception e) {
+            System.out.println("[DataSeeder] Nao foi possivel executar \"" + sql + "\": " + e.getMessage());
+        }
     }
 }

@@ -253,7 +253,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+							"raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -306,7 +306,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+							"raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -653,7 +653,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74988887777\",\n  \"rua\": \"Rua B\", \"numero\": \"20\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+							"raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telefone\": \"74988887777\",\n  \"rua\": \"Rua B\", \"numero\": \"20\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -740,7 +740,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+							"raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1991,7 +1991,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Pessoa B\",\n  \"cpf\": \"{{cpfB}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+							"raw": "{\n  \"nome\": \"Pessoa B\",\n  \"cpf\": \"{{cpfB}}\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2044,7 +2044,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Pessoa C\",\n  \"cpf\": \"{{cpfC}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+							"raw": "{\n  \"nome\": \"Pessoa C\",\n  \"cpf\": \"{{cpfC}}\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2287,7 +2287,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Pessoa D\",\n  \"cpf\": \"{{cpfD}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+							"raw": "{\n  \"nome\": \"Pessoa D\",\n  \"cpf\": \"{{cpfD}}\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -3583,7 +3583,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Carla Pessoa Comum\",\n  \"cpf\": \"{{cpfComum}}\",\n  \"email\": \"carla@email.com\",\n  \"telefone\": \"(74) 98888-7777\",\n  \"senha\": \"senha123\"\n}",
+							"raw": "{\n  \"nome\": \"Carla Pessoa Comum\",\n  \"cpf\": \"{{cpfComum}}\",\n  \"email\": \"{{emailComum}}\",\n  \"telefone\": \"(74) 98888-7777\",\n  \"senha\": \"senha123\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -3601,7 +3601,8 @@
 								"type": "text/javascript",
 								"exec": [
 									"function gerarCpf(){var n=[];for(var i=0;i<9;i++){n.push(Math.floor(Math.random()*10));}var s=0;for(var i=0;i<9;i++){s+=n[i]*(10-i);}var d=(s*10)%11;if(d===10){d=0;}n.push(d);s=0;for(var i=0;i<10;i++){s+=n[i]*(11-i);}d=(s*10)%11;if(d===10){d=0;}n.push(d);return n.join('');}",
-									"pm.collectionVariables.set(\"cpfComum\", gerarCpf());"
+									"pm.collectionVariables.set(\"cpfComum\", gerarCpf());",
+									"pm.collectionVariables.set(\"emailComum\", \"carla\" + Date.now() + \"@email.com\");"
 								]
 							}
 						},
@@ -3613,6 +3614,53 @@
 									"pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
 									"pm.test(\"Perfil Pessoa comum e login = CPF\", function () { var j = pm.response.json(); pm.expect(j.perfilDescricao).to.eql(\"Pessoa comum\"); pm.expect(j.login).to.eql(pm.collectionVariables.get(\"cpfComum\")); });",
 									"if (pm.response.code === 201) { pm.collectionVariables.set(\"pessoaComumId\", pm.response.json().pessoaId); }"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - entrar com o e-mail (200)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"login\": \"{{emailComum}}\",\n  \"senha\": \"senha123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"Mesmo usuario do cadastro\", function () { pm.expect(pm.response.json().login).to.eql(pm.collectionVariables.get(\"cpfComum\")); });"
 								]
 							}
 						}
@@ -3653,6 +3701,62 @@
 						}
 					},
 					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - criar conta com e-mail repetido (409)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/cadastro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"cadastro"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nome\": \"Outra Pessoa\",\n  \"cpf\": \"{{cpfOutro}}\",\n  \"email\": \"{{emailComum}}\",\n  \"telefone\": \"(74) 98888-6666\",\n  \"senha\": \"senha123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"function gerarCpf(){var n=[];for(var i=0;i<9;i++){n.push(Math.floor(Math.random()*10));}var s=0;for(var i=0;i<9;i++){s+=n[i]*(10-i);}var d=(s*10)%11;if(d===10){d=0;}n.push(d);s=0;for(var i=0;i<10;i++){s+=n[i]*(11-i);}d=(s*10)%11;if(d===10){d=0;}n.push(d);return n.join('');}",
+									"pm.collectionVariables.set(\"cpfOutro\", gerarCpf());"
+								]
+							}
+						},
 						{
 							"listen": "test",
 							"script": {
@@ -4719,6 +4823,14 @@
 		},
 		{
 			"key": "solicitacaoComumId",
+			"value": ""
+		},
+		{
+			"key": "cpfOutro",
+			"value": ""
+		},
+		{
+			"key": "emailComum",
 			"value": ""
 		}
 	]

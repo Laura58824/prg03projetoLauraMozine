@@ -129,6 +129,8 @@ public class GlobalExceptionHandler {
     // Restrição do banco violada (valor duplicado, registro em uso por outro cadastro...)
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> integridade(DataIntegrityViolationException e) {
+        // O usuário vê uma mensagem simples; o motivo exato do banco (qual regra falhou) fica no console
+        log.warn("Restrição do banco recusou a operação: {}", e.getMostSpecificCause().getMessage());
         return resposta(HttpStatus.CONFLICT,
                 "A operação viola uma restrição do banco de dados (registro duplicado ou em uso por outro cadastro).");
     }

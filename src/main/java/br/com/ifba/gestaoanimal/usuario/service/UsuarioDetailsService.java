@@ -23,7 +23,8 @@ public class UsuarioDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
-        Usuario usuario = usuarioRepository.findByLogin(login)
+        // aceita o login (CPF/admin) ou o e-mail da pessoa
+        Usuario usuario = usuarioRepository.buscarParaLogin(login)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario nao encontrado."));
 
         List<GrantedAuthority> permissoes = new ArrayList<>();
@@ -35,6 +36,7 @@ public class UsuarioDetailsService implements UserDetailsService {
             }
         }
 
+        // Mesmo entrando com o e-mail, o nome da sessão é o login: o SessaoUsuario procura por ele
         return User.withUsername(usuario.getLogin())
                 .password(usuario.getSenha())
                 .authorities(permissoes)

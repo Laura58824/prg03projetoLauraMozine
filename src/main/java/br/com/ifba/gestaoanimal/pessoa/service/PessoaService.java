@@ -27,6 +27,9 @@ public class PessoaService implements PessoaIService {
         // CPF é único: não deixa cadastrar duas pessoas com o mesmo
         if (pessoaRepository.existsByCpf(pessoa.getCpf()))
             throw new IllegalStateException("Ja existe uma pessoa cadastrada com esse CPF.");
+        // O e-mail é usado para entrar no sistema: não pode ter dois iguais
+        if (pessoa.getEmail() != null && pessoaRepository.existsByEmailIgnoreCase(pessoa.getEmail()))
+            throw new IllegalStateException("Ja existe uma pessoa cadastrada com esse e-mail.");
         pessoa.setAtivo(true);
         if (pessoa.getDataCadastro() == null)
             pessoa.setDataCadastro(LocalDate.now());
@@ -46,6 +49,9 @@ public class PessoaService implements PessoaIService {
         if (pessoa.getCpf() != null && !pessoa.getCpf().equals(original.getCpf())
                 && pessoaRepository.existsByCpf(pessoa.getCpf()))
             throw new IllegalStateException("Ja existe uma pessoa cadastrada com esse CPF.");
+        if (pessoa.getEmail() != null
+                && pessoaRepository.existsByEmailIgnoreCaseAndIdNot(pessoa.getEmail(), original.getId()))
+            throw new IllegalStateException("Ja existe uma pessoa cadastrada com esse e-mail.");
         // Copia só os campos editáveis para o registro original.
         // Assim ativo, dataCadastro e statusVoluntario não são apagados na atualização.
         original.setNome(pessoa.getNome());

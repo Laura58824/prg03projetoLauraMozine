@@ -57,24 +57,40 @@ No NetBeans: botão direito no projeto → *Test*. Os testes não usam o banco (
 ## 2. Login e permissões
 
 A API usa **HTTP Basic**: o frontend manda login e senha no cabeçalho `Authorization` em todas as requisições.
-A única rota liberada sem login é `POST /api/auth/login`.
+No lugar do login dá para usar o **e-mail da pessoa** (sem diferenciar maiúsculas). Por isso o e-mail não pode se repetir:
+cadastrar ou editar uma pessoa com um e-mail que já existe devolve 409. O administrador continua entrando com `admin`.
+As únicas rotas liberadas sem login são `POST /api/auth/login` e `POST /api/auth/cadastro` ("Criar conta").
 
 Cada endpoint exige uma permissão do perfil do usuário (`@PreAuthorize`). Perfis criados automaticamente:
 
-| Funcionalidade | Administrador | Voluntário |
-|---|---|---|
-| Visualizar animais e detalhes | ✔ | ✔ |
-| Visualizar ocorrências | ✔ | ✔ |
-| Visualizar suas solicitações (`/api/solicitacoes-voluntario/minhas`) | ✔ | ✔ |
-| Atualizar seus próprios dados (`PUT /api/pessoas/me`) | ✔ | ✔ |
-| Registrar atendimento de ocorrência (`POST /api/ocorrencias/{id}/atendimento`) | ✔ | ✔ |
-| Atualizar ocorrência atribuída a ele (status e descrição) | ✔ | ✔ |
-| Cadastrar/editar/excluir animais | ✔ | ✘ |
-| Adoções (abrir, aprovar, concluir) | ✔ | ✘ |
-| Gerenciar usuários e perfis | ✔ | ✘ |
-| Aprovar voluntários | ✔ | ✘ |
-| Gerenciar doações | ✔ | ✘ |
-| Logs de auditoria | ✔ | ✘ |
+| Funcionalidade | Administrador | Voluntário | Pessoa comum |
+|---|---|---|---|
+| Visualizar todos os animais e detalhes | ✔ | ✔ | ✘ |
+| Visualizar só os animais disponíveis, com foto (`GET /api/animais/disponiveis`) | ✔ | ✔ | ✔ |
+| Pedir adoção e acompanhar (`POST /api/adocoes/interesse`, `GET /api/adocoes/minhas`) | ✘ | ✘ | ✔ |
+| Ver necessidades e orientações de doação | ✔ | ✘ | ✔ |
+| Pedir para ser voluntário (`POST /api/solicitacoes-voluntario/minhas`) | ✘ | ✘ | ✔ |
+| Visualizar suas solicitações (`/api/solicitacoes-voluntario/minhas`) | ✔ | ✔ | ✔ |
+| Atualizar seus próprios dados (`PUT /api/pessoas/me`) | ✔ | ✔ | ✔ |
+| Visualizar ocorrências | ✔ | ✔ | ✘ |
+| Registrar atendimento de ocorrência (`POST /api/ocorrencias/{id}/atendimento`) | ✔ | ✔ | ✘ |
+| Atualizar ocorrência atribuída a ele (status e descrição) | ✔ | ✔ | ✘ |
+| Cadastrar/editar/excluir animais e enviar foto | ✔ | ✘ | ✘ |
+| Adoções (abrir, aprovar, concluir) | ✔ | ✘ | ✘ |
+| Gerenciar necessidades e orientações de doação | ✔ | ✘ | ✘ |
+| Gerenciar usuários e perfis | ✔ | ✘ | ✘ |
+| Aprovar voluntários | ✔ | ✘ | ✘ |
+| Gerenciar doações | ✔ | ✘ | ✘ |
+| Logs de auditoria | ✔ | ✘ | ✘ |
+
+**Pessoa comum:** é quem cria a própria conta em `POST /api/auth/cadastro` (nome, CPF, e-mail, telefone e senha).
+Ela entra com o **e-mail** (o login gravado é o CPF, que também funciona). Quando um pedido de voluntariado dela é aprovado, o perfil muda sozinho para **Voluntário**
+(só quem é "Pessoa comum" muda; outros perfis, como Administrador, não são trocados).
+
+**Pedido de adoção pela pessoa comum:** nasce com status `PENDENTE` e **sem responsável**. Quando alguém da equipe
+edita o pedido (`PUT /api/adocoes/{id}`), quem editou vira o responsável. Para isso a coluna `responsavel_id`
+precisa aceitar vazio: o `DataSeeder` faz esse ajuste sozinho quando o backend sobe (o mesmo comando está em
+[`sql/pessoa_comum.sql`](sql/pessoa_comum.sql), se preferir rodar à mão no Supabase).
 
 Quando uma solicitação de voluntariado é aprovada, o sistema cria o login do voluntário:
 **login = CPF da pessoa**, **senha = `voluntario123`**. O voluntário deve trocar essa senha em `PUT /api/usuarios/me/senha`.
@@ -90,18 +106,21 @@ Todas as listagens `GET /api/<recurso>` são **paginadas** (veja a seção 5).
 
 | Recurso | Endpoints |
 |---|---|
-| Autenticação | `POST /api/auth/login` |
+| Autenticação | `POST /api/auth/login`, `POST /api/auth/cadastro` |
 | Dashboard | `GET /api/dashboard` (contagens feitas no banco; os indicadores que o perfil não pode ver vêm `null`) |
 | Usuários | `GET /api/usuarios/me`, `PUT /api/usuarios/me/senha`, `GET/POST /api/usuarios`, `GET /api/usuarios/ativos`, `GET/PUT/DELETE /api/usuarios/{id}` |
 | Perfis | `GET/POST /api/perfis`, `GET/PUT/DELETE /api/perfis/{id}` |
 | Pessoas | `GET/POST /api/pessoas`, `GET/PUT/DELETE /api/pessoas/{id}`, `GET /api/pessoas/buscar?nome=`, `GET/PUT /api/pessoas/me` |
-| Animais | `GET/POST /api/animais`, `GET/PUT/DELETE /api/animais/{id}`, `GET /api/animais/buscar?nome=`, `GET /api/animais/status/{status}` |
-| Adoções | `GET/POST /api/adocoes`, `GET/PUT/DELETE /api/adocoes/{id}`, `GET /api/adocoes/status/{status}` |
+| Animais | `GET/POST /api/animais`, `GET/PUT/DELETE /api/animais/{id}`, `GET /api/animais/buscar?nome=`, `GET /api/animais/status/{status}`, `GET /api/animais/disponiveis?especie=&porte=` |
+| Foto do animal | `PUT /api/animais/{id}/foto` (multipart, campo `arquivo`; JPG, PNG ou WEBP até 2 MB), `GET /api/animais/{id}/foto`, `DELETE /api/animais/{id}/foto` |
+| Adoções | `GET/POST /api/adocoes`, `GET/PUT/DELETE /api/adocoes/{id}`, `GET /api/adocoes/status/{status}`, `POST /api/adocoes/interesse`, `GET /api/adocoes/minhas` |
 | Doações | `GET/POST /api/doacoes`, `GET/PUT/DELETE /api/doacoes/{id}`, `GET /api/doacoes/doador/{id}`, `GET /api/doacoes/tipo/{tipo}`, `GET /api/doacoes/periodo?inicio=&fim=` |
 | Ocorrências | `GET/POST /api/ocorrencias`, `GET/PUT/DELETE /api/ocorrencias/{id}`, `POST /api/ocorrencias/{id}/atendimento`, `GET /api/ocorrencias/minhas`, `GET /api/ocorrencias/status/{status}`, `GET /api/ocorrencias/tipo/{tipo}` |
 | Registros de saúde | `GET/POST /api/registros-saude`, `GET/PUT/DELETE /api/registros-saude/{id}`, `GET /api/registros-saude/animal/{id}`, `GET /api/registros-saude/tipo/{tipo}` |
-| Solicitações de voluntariado | `GET/POST /api/solicitacoes-voluntario`, `GET/PUT /api/solicitacoes-voluntario/{id}`, `GET /api/solicitacoes-voluntario/minhas`, `GET /api/solicitacoes-voluntario/status/{status}`, `POST /api/solicitacoes-voluntario/{id}/aprovar`, `POST /api/solicitacoes-voluntario/{id}/recusar` |
+| Solicitações de voluntariado | `GET/POST /api/solicitacoes-voluntario`, `GET/PUT /api/solicitacoes-voluntario/{id}`, `GET/POST /api/solicitacoes-voluntario/minhas`, `GET /api/solicitacoes-voluntario/status/{status}`, `POST /api/solicitacoes-voluntario/{id}/aprovar`, `POST /api/solicitacoes-voluntario/{id}/recusar` |
 | Logs de auditoria | `GET /api/logs-auditoria`, `GET /api/logs-auditoria/{id}`, `GET /api/logs-auditoria/usuario/{id}`, `GET /api/logs-auditoria/buscar?acao=`, `GET /api/logs-auditoria/periodo?inicio=&fim=` |
+| Necessidades | `GET/POST /api/necessidades`, `GET/PUT/DELETE /api/necessidades/{id}` |
+| Orientações de doação | `GET/POST /api/orientacoes-doacao`, `GET/PUT/DELETE /api/orientacoes-doacao/{id}` |
 | CEP (ViaCEP) | `GET /api/cep/{cep}` |
 
 Operações que **não** existem de propósito: `DELETE` de solicitação de voluntariado (o service não tem exclusão;
@@ -310,7 +329,7 @@ Observações para o frontend:
 ### O que foi criado
 - Controllers REST com DTOs de requisição e resposta em todos os módulos.
 - Login HTTP Basic com permissões por perfil (`@PreAuthorize`).
-- Bean Validation em todos os RequestDTOs e `@Valid` nos controllers.
+- Bean Validation em todos os RequestDTOs e `@Valid` nos controllers. Em Pessoa, nome, CPF, e-mail e telefone são obrigatórios.
 - Tratamento global de erros (400, 401, 403, 404, 405, 409, 503, 500) em formato único.
 - `@Transactional` nos services.
 - Paginação com `Pageable` e `Page`, limite de tamanho e campos de ordenação permitidos.

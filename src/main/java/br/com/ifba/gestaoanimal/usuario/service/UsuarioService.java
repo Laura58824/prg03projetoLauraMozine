@@ -122,11 +122,11 @@ public class UsuarioService implements UsuarioIService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado com id: " + id));
     }
 
-    // Confere login e senha. Devolve null se estiver errado ou se o usuário estiver inativo.
+    // Confere login (ou e-mail) e senha. Devolve null se estiver errado ou se o usuário estiver inativo.
     @Override
     @Transactional
     public Usuario autenticar(String login, String senha) {
-        Optional<Usuario> usuarioOpt = usuarioRepository.findByLogin(login);
+        Optional<Usuario> usuarioOpt = usuarioRepository.buscarParaLogin(login);
 
         if (usuarioOpt.isEmpty()) {
             return null;
