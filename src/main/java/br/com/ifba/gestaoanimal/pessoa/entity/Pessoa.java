@@ -47,8 +47,21 @@ public class Pessoa extends PersistenceEntity {
     @Column(name = "telefone")
     private String telefone;
 
-    @Column(name = "endereco")
-    private String endereco;
+    // Endereço separado em partes (antes era um texto só, na coluna "endereco")
+    @Column(name = "rua")
+    private String rua;
+
+    @Column(name = "numero", length = 10)
+    private String numero;
+
+    @Column(name = "bairro")
+    private String bairro;
+
+    @Column(name = "cidade")
+    private String cidade;
+
+    @Column(name = "estado", length = 2)
+    private String estado;
 
     @Column(name = "data_nascimento")
     private LocalDate dataNascimento;

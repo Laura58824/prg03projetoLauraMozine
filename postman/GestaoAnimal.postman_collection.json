@@ -253,7 +253,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -306,7 +306,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -365,7 +365,9 @@
                 "exec": [
                   "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
                   "pm.test(\"Erro no campo nome\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"nome\"); });",
-                  "pm.test(\"Erro no campo cpf\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"cpf\"); });"
+                  "pm.test(\"Erro no campo cpf\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"cpf\"); });",
+                  "pm.test(\"Erro no campo email\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"email\"); });",
+                  "pm.test(\"Erro no campo telefone\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"telefone\"); });"
                 ]
               }
             }
@@ -393,7 +395,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Joao\",\n  \"cpf\": \"12345678900\",\n  \"email\": \"email-invalido\",\n  \"dataNascimento\": \"2999-01-01\"\n}",
+              "raw": "{\n  \"nome\": \"Joao\",\n  \"cpf\": \"12345678900\",\n  \"email\": \"email-invalido\",\n  \"dataNascimento\": \"2999-01-01\",\n  \"telefone\": \"123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -410,7 +412,8 @@
                   "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
                   "pm.test(\"Erro no campo cpf\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"cpf\"); });",
                   "pm.test(\"Erro no campo email\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"email\"); });",
-                  "pm.test(\"Erro no campo dataNascimento\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"dataNascimento\"); });"
+                  "pm.test(\"Erro no campo dataNascimento\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"dataNascimento\"); });",
+                  "pm.test(\"Erro no campo telefone\", function () { pm.expect(pm.response.json().mensagens).to.have.property(\"telefone\"); });"
                 ]
               }
             }
@@ -650,7 +653,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74988887777\",\n  \"endereco\": \"Rua B, 20\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74988887777\",\n  \"rua\": \"Rua B\", \"numero\": \"20\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -693,7 +696,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"sem-arroba\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"sem-arroba\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -737,7 +740,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Maria Souza\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1988,7 +1991,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Pessoa B\",\n  \"cpf\": \"{{cpfB}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Pessoa B\",\n  \"cpf\": \"{{cpfB}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2041,7 +2044,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Pessoa C\",\n  \"cpf\": \"{{cpfC}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Pessoa C\",\n  \"cpf\": \"{{cpfC}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2284,7 +2287,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Pessoa D\",\n  \"cpf\": \"{{cpfD}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"endereco\": \"Rua A, 10\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
+              "raw": "{\n  \"nome\": \"Pessoa D\",\n  \"cpf\": \"{{cpfD}}\",\n  \"email\": \"teste@email.com\",\n  \"telefone\": \"74999990000\",\n  \"rua\": \"Rua A\", \"numero\": \"10\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"dataNascimento\": \"1995-04-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2618,7 +2621,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"descricao\": \"Cachorro abandonado\",\n  \"endereco\": \"Rua C\",\n  \"bairro\": \"Centro\",\n  \"tipo\": \"ABANDONO\",\n  \"urgencia\": \"ALTA\"\n}",
+              "raw": "{\n  \"descricao\": \"Cachorro abandonado\",\n  \"rua\": \"Rua C\", \"numero\": \"S/N\", \"bairro\": \"Centro\", \"cidade\": \"Irecê\", \"estado\": \"BA\",\n  \"tipo\": \"ABANDONO\",\n  \"urgencia\": \"ALTA\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

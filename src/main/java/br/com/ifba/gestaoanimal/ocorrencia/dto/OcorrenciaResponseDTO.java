@@ -13,8 +13,11 @@ public class OcorrenciaResponseDTO {
 
     private Long id;
     private String descricao;
-    private String endereco;
+    private String rua;
+    private String numero;
     private String bairro;
+    private String cidade;
+    private String estado;
     private TipoOcorrenciaEnum tipo;
     private UrgenciaEnum urgencia;
     private StatusOcorrenciaEnum status;
@@ -29,8 +32,11 @@ public class OcorrenciaResponseDTO {
         OcorrenciaResponseDTO dto = new OcorrenciaResponseDTO();
         dto.setId(ocorrencia.getId());
         dto.setDescricao(ocorrencia.getDescricao());
-        dto.setEndereco(ocorrencia.getEndereco());
+        dto.setRua(ocorrencia.getRua());
+        dto.setNumero(ocorrencia.getNumero());
         dto.setBairro(ocorrencia.getBairro());
+        dto.setCidade(ocorrencia.getCidade());
+        dto.setEstado(ocorrencia.getEstado());
         dto.setTipo(ocorrencia.getTipo());
         dto.setUrgencia(ocorrencia.getUrgencia());
         dto.setStatus(ocorrencia.getStatus());

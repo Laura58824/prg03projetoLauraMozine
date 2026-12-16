@@ -14,7 +14,11 @@ public class PessoaResponseDTO {
     private String cpf;
     private String email;
     private String telefone;
-    private String endereco;
+    private String rua;
+    private String numero;
+    private String bairro;
+    private String cidade;
+    private String estado;
     private LocalDate dataNascimento;
     private LocalDate dataCadastro;
     private Boolean ativo;
@@ -28,7 +32,11 @@ public class PessoaResponseDTO {
         dto.setCpf(pessoa.getCpf());
         dto.setEmail(pessoa.getEmail());
         dto.setTelefone(pessoa.getTelefone());
-        dto.setEndereco(pessoa.getEndereco());
+        dto.setRua(pessoa.getRua());
+        dto.setNumero(pessoa.getNumero());
+        dto.setBairro(pessoa.getBairro());
+        dto.setCidade(pessoa.getCidade());
+        dto.setEstado(pessoa.getEstado());
         dto.setDataNascimento(pessoa.getDataNascimento());
         dto.setDataCadastro(pessoa.getDataCadastro());
         dto.setAtivo(pessoa.getAtivo());

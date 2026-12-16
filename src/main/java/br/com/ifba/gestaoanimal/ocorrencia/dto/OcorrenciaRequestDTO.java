@@ -17,11 +17,20 @@ public class OcorrenciaRequestDTO {
     @Size(max = 255, message = "A descrição deve ter no máximo 255 caracteres")
     private String descricao;
 
-    @Size(max = 255, message = "O endereço deve ter no máximo 255 caracteres")
-    private String endereco;
+    @Size(max = 150, message = "A rua deve ter no máximo 150 caracteres")
+    private String rua;
+
+    @Size(max = 10, message = "O número deve ter no máximo 10 caracteres")
+    private String numero;
 
     @Size(max = 100, message = "O bairro deve ter no máximo 100 caracteres")
     private String bairro;
+
+    @Size(max = 100, message = "A cidade deve ter no máximo 100 caracteres")
+    private String cidade;
+
+    @Pattern(regexp = "[A-Z]{2}", message = "Use a sigla do estado com 2 letras, ex.: BA")
+    private String estado;
 
     @NotNull(message = "O tipo da ocorrência é obrigatório")
     private TipoOcorrenciaEnum tipo;
@@ -37,8 +46,11 @@ public class OcorrenciaRequestDTO {
     public Ocorrencia toEntity() {
         Ocorrencia ocorrencia = new Ocorrencia();
         ocorrencia.setDescricao(descricao);
-        ocorrencia.setEndereco(endereco);
+        ocorrencia.setRua(rua);
+        ocorrencia.setNumero(numero);
         ocorrencia.setBairro(bairro);
+        ocorrencia.setCidade(cidade);
+        ocorrencia.setEstado(estado);
         ocorrencia.setTipo(tipo);
         ocorrencia.setUrgencia(urgencia);
         ocorrencia.setStatus(status);

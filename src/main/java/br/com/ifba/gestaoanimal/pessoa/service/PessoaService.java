@@ -52,7 +52,11 @@ public class PessoaService implements PessoaIService {
         original.setCpf(pessoa.getCpf());
         original.setEmail(pessoa.getEmail());
         original.setTelefone(pessoa.getTelefone());
-        original.setEndereco(pessoa.getEndereco());
+        original.setRua(pessoa.getRua());
+        original.setNumero(pessoa.getNumero());
+        original.setBairro(pessoa.getBairro());
+        original.setCidade(pessoa.getCidade());
+        original.setEstado(pessoa.getEstado());
         original.setDataNascimento(pessoa.getDataNascimento());
         return pessoaRepository.save(original);
     }

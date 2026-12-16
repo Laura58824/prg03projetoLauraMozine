@@ -23,8 +23,20 @@ public class MeusDadosRequestDTO {
     @Pattern(regexp = "^\\(?\\d{2}\\)?\\s?\\d{4,5}-?\\d{4}$", message = "Informe um telefone válido com DDD, ex.: (74) 99999-0000")
     private String telefone;
 
-    @Size(max = 255, message = "O endereço deve ter no máximo 255 caracteres")
-    private String endereco;
+    @Size(max = 150, message = "A rua deve ter no máximo 150 caracteres")
+    private String rua;
+
+    @Size(max = 10, message = "O número deve ter no máximo 10 caracteres")
+    private String numero;
+
+    @Size(max = 100, message = "O bairro deve ter no máximo 100 caracteres")
+    private String bairro;
+
+    @Size(max = 100, message = "A cidade deve ter no máximo 100 caracteres")
+    private String cidade;
+
+    @Pattern(regexp = "[A-Z]{2}", message = "Use a sigla do estado com 2 letras, ex.: BA")
+    private String estado;
 
     @Past(message = "A data de nascimento deve estar no passado")
     private LocalDate dataNascimento;
@@ -34,7 +46,11 @@ public class MeusDadosRequestDTO {
         pessoa.setNome(nome);
         pessoa.setEmail(email);
         pessoa.setTelefone(telefone);
-        pessoa.setEndereco(endereco);
+        pessoa.setRua(rua);
+        pessoa.setNumero(numero);
+        pessoa.setBairro(bairro);
+        pessoa.setCidade(cidade);
+        pessoa.setEstado(estado);
         pessoa.setDataNascimento(dataNascimento);
         return pessoa;
     }
